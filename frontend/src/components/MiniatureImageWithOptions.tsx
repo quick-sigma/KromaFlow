@@ -38,7 +38,6 @@ export default function MiniatureImageWithOptions({
   hasOutputFormatter = true,
   onView,
   queueStatus = 'idle',
-  progress = 0,
 }: MiniatureImageWithOptionsProps) {
   const { t } = useTranslation()
   const canProcess = hasOutputFormatter

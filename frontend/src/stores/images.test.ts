@@ -8,6 +8,21 @@ function createMockFile(name: string, type = 'image/png'): File {
   return new File(['fake-content'], name, { type })
 }
 
+function mockStep(
+  id: string,
+  name: string,
+  variant: 'processor' | 'output_formatter' | 'distribution',
+) {
+  return {
+    id,
+    name,
+    variant,
+    description: `${name} description`,
+    version: '1.0.0',
+    config_schema: { type: 'object', properties: {} },
+  }
+}
+
 beforeEach(() => {
   useImagesStore.setState({ images: [], processedImages: [] })
   usePipelineStore.setState({ steps: [] })
@@ -96,11 +111,11 @@ describe('images store', () => {
     usePipelineStore.setState({
       steps: [
         {
-          step: {
-            id: 'png_fmt',
-            name: 'png-output-formatter',
-            variant: 'output_formatter',
-          },
+          step: mockStep(
+            'png_fmt',
+            'png-output-formatter',
+            'output_formatter',
+          ),
           config: {},
         },
       ],
@@ -200,11 +215,11 @@ describe('images store', () => {
     usePipelineStore.setState({
       steps: [
         {
-          step: {
-            id: 'wm_remover',
-            name: 'watermark-remover',
-            variant: 'processor',
-          },
+          step: mockStep(
+            'wm_remover',
+            'watermark-remover',
+            'processor',
+          ),
           config: {},
         },
       ],
@@ -358,11 +373,11 @@ describe('images store', () => {
       usePipelineStore.setState({
         steps: [
           {
-            step: {
-              id: 'wm_remover',
-              name: 'watermark-remover',
-              variant: 'processor',
-            },
+            step: mockStep(
+              'wm_remover',
+              'watermark-remover',
+              'processor',
+            ),
             config: {},
           },
         ],
@@ -380,11 +395,11 @@ describe('images store', () => {
       usePipelineStore.setState({
         steps: [
           {
-            step: {
-              id: 'png_fmt',
-              name: 'png-output-formatter',
-              variant: 'output_formatter',
-            },
+            step: mockStep(
+              'png_fmt',
+              'png-output-formatter',
+              'output_formatter',
+            ),
             config: {},
           },
         ],
@@ -426,11 +441,11 @@ describe('images store', () => {
       usePipelineStore.setState({
         steps: [
           {
-            step: {
-              id: 'png_fmt',
-              name: 'png-output-formatter',
-              variant: 'output_formatter',
-            },
+            step: mockStep(
+              'png_fmt',
+              'png-output-formatter',
+              'output_formatter',
+            ),
             config: {},
           },
         ],

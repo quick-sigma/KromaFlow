@@ -596,8 +596,8 @@ export const useImagesStore = create<ImageState>()(
       onRehydrateStorage: () => {
         return (state) => {
           if (
-            state?.images?.length > 0 ||
-            state?.processedImages?.length > 0
+            (state?.images?.length ?? 0) > 0 ||
+            (state?.processedImages?.length ?? 0) > 0
           ) {
             // Use setTimeout to avoid blocking the persist lifecycle
             setTimeout(() => {

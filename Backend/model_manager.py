@@ -296,6 +296,14 @@ def _download_and_extract_zip(url: str, dest: Path) -> Path:
     # Extract
     logger.info("Extracting to %s …", dest)
     with zipfile.ZipFile(zip_path) as zf:
+        # Guard against path traversal (zip-slip): reject absolute paths
+        # or any member that escapes the destination directory.
+        for member in zf.infolist():
+            member_path = Path(member.filename)
+            if member_path.is_absolute() or ".." in member_path.parts:
+                raise ValueError(
+                    f"Unsafe path in model archive: {member.filename!r}"
+                )
         zf.extractall(dest)
 
     # Clean up zip

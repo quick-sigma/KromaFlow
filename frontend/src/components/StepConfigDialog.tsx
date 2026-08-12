@@ -475,7 +475,7 @@ function FieldRenderer({
       <FieldGroup label={label} help={help}>
         <input
           type="number"
-          value={currentVal ?? ''}
+          value={typeof currentVal === 'number' ? currentVal : ''}
           min={resolved.minimum}
           max={resolved.maximum}
           onChange={(e) => {

@@ -67,7 +67,7 @@ export default function PipelineFlowGraph({
 
           return (
             <Reorder.Item
-              key={ps.step.id}
+              key={ps.uid ?? ps.step.id}
               value={ps}
               as="div"
               style={{

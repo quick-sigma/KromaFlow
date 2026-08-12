@@ -36,7 +36,10 @@
     "pipelineSaved": "Pipeline saved successfully",
     "confirmDelete": "Are you sure you want to delete \"{{name}}\"?",
     "untitledPipeline": "Untitled Pipeline",
-    "missingOutputTooltip": "Your pipeline needs an output step — add one to enable image processing"
+    "missingOutputTooltip": "Your pipeline needs an output step — add one to enable image processing",
+    "saveDialogTitle": "Save Pipeline",
+    "saveDialogNameLabel": "Pipeline name",
+    "saveDialogPlaceholder": "Enter pipeline name…"
   },
   "stepSearch": {
     "placeholder": "Search steps…",

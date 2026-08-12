@@ -11,14 +11,12 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { syncEngine } from './sync-engine'
+import type { StepInfo } from './steps'
 
 export type PipelineStep = {
-  step: {
-    id: string
-    name: string
-    variant: 'processor' | 'output_formatter' | 'distribution'
-    repeatable?: boolean
-  }
+  /** Unique per-instance id so repeatable steps (same step.id twice) can be keyed/reordered safely. */
+  uid?: string
+  step: StepInfo
   config: Record<string, unknown>
 }
 

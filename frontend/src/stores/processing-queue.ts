@@ -231,6 +231,8 @@ export const useQueueStore = create<QueueState>()((set, get) => ({
               error: string | null
               resultId: string | null
               resultName: string | null
+              resultType?: string
+              resultSize?: number
             }
             stats?: {
               totalEnqueued: number
@@ -247,6 +249,8 @@ export const useQueueStore = create<QueueState>()((set, get) => ({
               error: string | null
               resultId: string | null
               resultName: string | null
+              resultType?: string
+              resultSize?: number
             }>
           }
 
@@ -258,8 +262,10 @@ export const useQueueStore = create<QueueState>()((set, get) => ({
               const entries: Record<string, QueueEntry> = {}
               if (message.jobs) {
                 for (const job of message.jobs) {
-                  // Find the matching image in our store
-                  const imgEntry = findImageByOriginalName(job.originalName)
+                  // Find the matching image — prefer a known jobId, then
+                  // fall back to the original filename for jobs that were
+                  // enqueued before this client connected.
+                  const imgEntry = findImageForJob(job)
                   if (imgEntry) {
                     entries[imgEntry.id] = {
                       imageId: imgEntry.id,
@@ -285,7 +291,7 @@ export const useQueueStore = create<QueueState>()((set, get) => ({
             case 'job_processing':
             case 'job_update': {
               if (message.job) {
-                const imgEntry = findImageByOriginalName(message.job.originalName)
+                const imgEntry = findImageForJob(message.job)
                 if (imgEntry) {
                   set((s) => ({
                     entries: {
@@ -309,7 +315,7 @@ export const useQueueStore = create<QueueState>()((set, get) => ({
 
             case 'job_completed': {
               if (message.job) {
-                const imgEntry = findImageByOriginalName(message.job.originalName)
+                const imgEntry = findImageForJob(message.job)
                 if (imgEntry) {
                   // Add to processed images
                   const downloadUrl = `${API_BASE}/api/images/${message.job.resultId}/download`
@@ -318,8 +324,8 @@ export const useQueueStore = create<QueueState>()((set, get) => ({
                     originalId: imgEntry.id,
                     originalName: imgEntry.name,
                     name: message.job.resultName ?? imgEntry.name,
-                    type: '', // Will be inferred from the download
-                    size: 0,
+                    type: message.job.resultType ?? '',
+                    size: message.job.resultSize ?? 0,
                     downloadUrl,
                     thumbnailUrl: (message.job as Record<string, unknown>).primaryImageUrl
                       ? `${API_BASE}${(message.job as Record<string, unknown>).primaryImageUrl}`
@@ -351,7 +357,7 @@ export const useQueueStore = create<QueueState>()((set, get) => ({
 
             case 'job_failed': {
               if (message.job) {
-                const imgEntry = findImageByOriginalName(message.job.originalName)
+                const imgEntry = findImageForJob(message.job)
                 if (imgEntry) {
                   set((s) => ({
                     entries: {
@@ -420,12 +426,30 @@ export const useQueueStore = create<QueueState>()((set, get) => ({
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 /**
- * Find an original image entry by its original filename.
- * This matches what the backend sends in WebSocket messages.
+ * Find the original image entry for a job.
+ *
+ * Prefers matching by ``jobId`` (robust against duplicate filenames) and
+ * falls back to the original filename — e.g. for ``state_sync`` jobs that
+ * were enqueued before this client knew about them.
  */
-function findImageByOriginalName(name: string): { id: string; name: string } | null {
+function findImageForJob(job: {
+  jobId: string
+  originalName: string
+}): { id: string; name: string } | null {
   const { images } = useImagesStore.getState()
-  return images.find((img) => img.name === name) ?? null
+  const { entries } = useQueueStore.getState()
+
+  // 1) Match by jobId first
+  if (job.jobId) {
+    const byJob = Object.values(entries).find((e) => e.jobId === job.jobId)
+    if (byJob) {
+      const img = images.find((i) => i.id === byJob.imageId)
+      if (img) return { id: img.id, name: img.name }
+    }
+  }
+
+  // 2) Fallback: match by original filename
+  return images.find((img) => img.name === job.originalName) ?? null
 }
 
 /**

@@ -16,7 +16,6 @@
 import { useMemo, useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FiChevronDown, FiPlus } from 'react-icons/fi'
-import Button from './Button'
 import StepSearch from './StepSearch'
 import StepConfigDialog from './StepConfigDialog'
 import SavePipelineDialog from './SavePipelineDialog'
@@ -28,6 +27,8 @@ import type { StepInfo, StepVariant } from '../stores/steps'
 // ── Local types ──────────────────────────────────────────────────────────────
 
 export type PipelineStep = {
+  /** Unique per-instance id so repeatable steps can be keyed/reordered safely. */
+  uid: string
   step: StepInfo
   config: Record<string, unknown>
 }
@@ -123,7 +124,11 @@ export default function PipelineEditor() {
   // already restored all store state from IndexedDB, so we read the
   // persisted steps directly here.
   const [pipelineSteps, setPipelineSteps] = useState<PipelineStep[]>(() => {
-    return usePipelineStore.getState().steps
+    // Backfill a per-instance uid for steps restored from a persisted
+    // session that predates the `uid` field.
+    return usePipelineStore
+      .getState()
+      .steps.map((ps) => ({ ...ps, uid: ps.uid ?? crypto.randomUUID() }))
   })
   const [configuringIndex, setConfiguringIndex] = useState<number | null>(null)
 
@@ -161,12 +166,6 @@ export default function PipelineEditor() {
     [pipelineSteps],
   )
 
-  // Check if there are distribution nodes
-  const hasDistribution = useMemo(
-    () => pipelineSteps.some((ps) => ps.step.variant === 'distribution'),
-    [pipelineSteps],
-  )
-
   // ── Add step ──────────────────────────────────────────────────────
   function handleSelect(step: StepInfo) {
     const defaultConfig = buildDefaultConfig(
@@ -200,7 +199,7 @@ export default function PipelineEditor() {
         return prev
       }
 
-      const entry: PipelineStep = { step, config: defaultConfig }
+      const entry: PipelineStep = { uid: crypto.randomUUID(), step, config: defaultConfig }
 
       // Base node → always goes at position 0
       if (step.is_base_node) {
@@ -270,8 +269,12 @@ export default function PipelineEditor() {
    */
   function handleReorder(reordered: PipelineStep[]) {
     setPipelineSteps((prev) => {
-      // Preserve stable references for non-configuration changes
-      const prevMap = new Map(prev.map((ps) => [ps.step.id, ps]))
+      // Preserve stable references for non-configuration changes.
+      // Key by the per-instance `uid` so repeatable steps (same step.id
+      // appearing more than once) are not collapsed onto a single entry.
+      const prevMap = new Map(
+        prev.map((ps) => [ps.uid ?? ps.step.id, ps] as const),
+      )
 
       // Identify the fixed-position nodes
       const baseNode = reordered.find((ps) => ps.step.is_base_node)
@@ -287,20 +290,20 @@ export default function PipelineEditor() {
             ps.step.variant !== 'output_formatter' &&
             ps.step.variant !== 'distribution',
         )
-        .map((ps) => ps.step.id)
+        .map((ps) => ps.uid ?? ps.step.id)
 
       // Extract distribution order from the user's drag result
       const distributionOrder = reordered
         .filter((ps) => ps.step.variant === 'distribution')
-        .map((ps) => ps.step.id)
+        .map((ps) => ps.uid ?? ps.step.id)
 
       // Rebuild using stable object references from previous state
       const processors = processorOrder
-        .map((id) => prevMap.get(id))
+        .map((key) => prevMap.get(key))
         .filter((ps): ps is PipelineStep => ps !== undefined)
 
       const distributions = distributionOrder
-        .map((id) => prevMap.get(id))
+        .map((key) => prevMap.get(key))
         .filter((ps): ps is PipelineStep => ps !== undefined)
 
       // Assemble constrained pipeline:
@@ -371,7 +374,12 @@ export default function PipelineEditor() {
     const saved = savedPipelines.find((s) => s.name === name)
     if (!saved) return
 
-    setPipelineSteps(saved.steps)
+    setPipelineSteps(
+      saved.steps.map((ps) => ({
+        ...ps,
+        uid: ps.uid ?? crypto.randomUUID(),
+      })),
+    )
     setPipelineName(saved.name)
     setDropdownOpen(false)
   }

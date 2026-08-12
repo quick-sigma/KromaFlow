@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event'
 import { useImagesStore } from '../stores/images'
 import { useQueueStore } from '../stores/processing-queue'
 import MiniatureList from './MiniatureList'
-import { act } from 'react'
 
 const API_BASE = 'http://localhost:55558'
 

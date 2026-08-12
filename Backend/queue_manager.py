@@ -305,12 +305,28 @@ class QueueManager:
                 if step_cls is None:
                     raise ValueError(f"Unknown step ID {step_id!r}")
 
+                raw_config = item.get("config", {})
+                if not isinstance(raw_config, dict):
+                    raise ValueError(
+                        f"Config for step {step_id!r} must be a JSON object"
+                    )
+
                 step_instance = step_cls()
                 steps.append(step_instance)
 
-                raw_config = item.get("config", {})
                 validated_config = step_instance.config_schema(**raw_config)
-                configs[step_id] = validated_config
+
+                # Support repeatable steps: when the same step_id appears
+                # multiple times, store all configs in a list consumed in
+                # order by each step instance in Pipeline.execute().
+                if step_id in configs:
+                    existing = configs[step_id]
+                    if isinstance(existing, list):
+                        existing.append(validated_config)
+                    else:
+                        configs[step_id] = [existing, validated_config]
+                else:
+                    configs[step_id] = validated_config
 
             job.progress = 15
             await self._broadcast_job_update(job)
@@ -347,6 +363,8 @@ class QueueManager:
             original_name = job.original_name or "image"
 
             primary_image_url: str | None = None
+            result_content_type: str = content_type
+            result_size: int = len(data)
 
             if pipeline_result.distributions:
                 # Use the first distribution zip as the primary result
@@ -356,6 +374,8 @@ class QueueManager:
                     result_id, display_name = await self._result_callback(
                         job, zip_bytes, "application/zip"
                     )
+                    result_content_type = "application/zip"
+                    result_size = len(zip_bytes)
                     # Override display name to be more descriptive
                     stem = Path(original_name).stem
                     suffix = first_dist.get("output_suffix", "dist")
@@ -399,6 +419,8 @@ class QueueManager:
 
             # Enrich job dict with distribution info for WebSocket broadcast
             job_dict = job.to_dict()
+            job_dict["resultType"] = result_content_type
+            job_dict["resultSize"] = result_size
             if distributions:
                 job_dict["distributions"] = distributions
             if primary_image_url:

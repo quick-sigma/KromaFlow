@@ -36,7 +36,10 @@
     "pipelineSaved": "Pipeline guardado exitosamente",
     "confirmDelete": "¿Estás seguro de eliminar \"{{name}}\"?",
     "untitledPipeline": "Pipeline sin título",
-    "missingOutputTooltip": "Tu pipeline necesita un paso de salida — añádelo para poder procesar imágenes"
+    "missingOutputTooltip": "Tu pipeline necesita un paso de salida — añádelo para poder procesar imágenes",
+    "saveDialogTitle": "Guardar Pipeline",
+    "saveDialogNameLabel": "Nombre del pipeline",
+    "saveDialogPlaceholder": "Introduce el nombre del pipeline…"
   },
   "stepSearch": {
     "placeholder": "Buscar pasos…",

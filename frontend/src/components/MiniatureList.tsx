@@ -9,7 +9,6 @@ import { useQueueStore } from '../stores/processing-queue'
 import Miniature from './Miniature'
 import MiniatureImageWithOptions from './MiniatureImageWithOptions'
 import ImageExplorer from './ImageExplorer'
-import type { QueueStatus } from '../stores/processing-queue'
 
 /**
  * FileRow — a horizontal file item row used in both
@@ -222,11 +221,6 @@ export default function MiniatureList() {
   }
 
   function handleProcessImage(imageId: string) {
-    resetEntry(imageId)
-    enqueueImage(imageId)
-  }
-
-  function handleReprocessImage(imageId: string) {
     resetEntry(imageId)
     enqueueImage(imageId)
   }

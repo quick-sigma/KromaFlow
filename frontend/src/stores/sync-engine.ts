@@ -78,7 +78,7 @@ export class SyncEngine {
   // ── Database lifecycle ───────────────────────────────────────────────────
 
   private openDB(): Promise<void> {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve, _reject) => {
       try {
         const request = indexedDB.open('image-prepare-sync', 1)
 
@@ -143,7 +143,7 @@ export class SyncEngine {
       this.memory!.setState(key, value)
       return
     }
-    return this.transaction('state', 'readwrite', (store) => store.put(value, key))
+    await this.transaction('state', 'readwrite', (store) => store.put(value, key))
   }
 
   async removeState(key: string): Promise<void> {
@@ -152,7 +152,7 @@ export class SyncEngine {
       this.memory!.removeState(key)
       return
     }
-    return this.transaction('state', 'readwrite', (store) => store.delete(key))
+    await this.transaction('state', 'readwrite', (store) => store.delete(key))
   }
 
   // ── Blob store (for image binary data) ───────────────────────────────────
@@ -163,7 +163,7 @@ export class SyncEngine {
       this.memory!.putBlob(key, blob)
       return
     }
-    return this.transaction('blobs', 'readwrite', (store) => store.put(blob, key))
+    await this.transaction('blobs', 'readwrite', (store) => store.put(blob, key))
   }
 
   async getBlob(key: string): Promise<Blob | null> {
@@ -178,13 +178,16 @@ export class SyncEngine {
       this.memory!.deleteBlob(key)
       return
     }
-    return this.transaction('blobs', 'readwrite', (store) => store.delete(key))
+    await this.transaction('blobs', 'readwrite', (store) => store.delete(key))
   }
 
   async getAllBlobKeys(): Promise<string[]> {
     await this.dbReady
     if (this.useMemory) return this.memory!.getAllBlobKeys()
-    return this.transaction('blobs', 'readonly', (store) => store.getAllKeys())
+    const keys = await this.transaction('blobs', 'readonly', (store) =>
+      store.getAllKeys(),
+    )
+    return (keys ?? []).map(String)
   }
 
   // ── Debounced batch writes ──────────────────────────────────────────────

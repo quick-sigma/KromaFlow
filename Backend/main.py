@@ -240,6 +240,12 @@ async def enqueue_for_processing(
                 status_code=422,
                 detail="Each pipeline step must be an object with a 'step_id' field",
             )
+        raw_config = item.get("config", {})
+        if not isinstance(raw_config, dict):
+            raise HTTPException(
+                status_code=422,
+                detail=f"Config for step {item['step_id']!r} must be a JSON object",
+            )
         step_id = item["step_id"]
         step_cls = _step_id_map.get(step_id)
         if step_cls is None:
@@ -251,6 +257,12 @@ async def enqueue_for_processing(
 
     # ── Read image data ───────────────────────────────────────────────
     contents = await image.read()
+
+    if len(contents) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Image too large (max {MAX_UPLOAD_BYTES // (1024 * 1024)} MB)",
+        )
 
     content_type = image.content_type or "image/png"
     original_name = image.filename or "image.png"
@@ -274,6 +286,9 @@ async def enqueue_for_processing(
 
 STORAGE_DIR = Path(__file__).parent / "storage" / "processed"
 _METADATA_FILE = STORAGE_DIR / "metadata.json"
+
+# Maximum accepted upload size (50 MB).
+MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
 # Content-type to file extension mapping
 _CONTENT_TYPE_EXT: dict[str, str] = {
@@ -481,8 +496,17 @@ async def process_image_endpoint(
     # ── Open image with Pillow ────────────────────────────────────────
     try:
         contents = await image.read()
+
+        if len(contents) > MAX_UPLOAD_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Image too large (max {MAX_UPLOAD_BYTES // (1024 * 1024)} MB)",
+            )
+
         pil_image = Image.open(BytesIO(contents))
         pil_image.load()  # fully decode while we have the file handle
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(
             status_code=400,
@@ -547,7 +571,9 @@ async def process_image_endpoint(
 
             # Persist distribution metadata
             _distribution_metadata[dist_id] = dist_meta
-        _save_distribution_metadata(_distribution_metadata)
+
+        if distributions:
+            _save_distribution_metadata(_distribution_metadata)
 
     # ── Build response ─────────────────────────────────────────────────
     # When distribution artifacts exist, the zip becomes the primary
