@@ -2,7 +2,8 @@
 # Probado con Python 3.14.10 (Linux x86_64).
 # Instalar: python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 
-# API y servidor
+# API, servidor y capa MCP (Streamable HTTP en /mcp)
+mcp==1.30.0
 fastapi[standard]==0.168.4
 uvicorn[standard]==0.58.0
 python-multipart==0.0.37

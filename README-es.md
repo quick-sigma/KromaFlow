@@ -24,8 +24,9 @@ KromaFlow retoma mantenimiento activo. La actualización de diciembre de 2026 re
 
 - **Frontend:** React 19.3, Vite 8.4, TypeScript 7.1, Tailwind CSS 4.3, Framer Motion 15, i18next 27, Zustand 5.1 y Vitest 5.1. `jsdom` queda fijado en 30.1.x mientras Vitest 5.1 resuelve su compatibilidad con Blob de jsdom 31.
 - **Backend:** FastAPI 0.168, Uvicorn 0.58, Pillow 13 (AVIF nativo), OpenCV 5.1, ONNX Runtime 1.32, `remove-ai-watermarks` 0.94.5, PyTorch 2.16, Transformers 4.57 (se mantiene en 4.x por `AutoModelForImageSegmentation`), NumPy 2.5.
-- **Calidad:** **315 pruebas de backend + 183 de frontend** en verde; lint y build de producción limpios; los pasos de AVIF, favicons y marcas de agua vuelven a funcionar.
-- **Documentación y licencia:** se añadió el `LICENSE` MIT que faltaba, capturas nuevas, `requirements-dev.txt` y `CHANGELOG.md`.
+- **Calidad:** **328 pruebas de backend (incluidas 13 de MCP) + 183 de frontend** en verde; lint y build de producción limpios; los pasos de AVIF, favicons y marcas de agua vuelven a funcionar.
+- **Documentación y licencia:** se añadió el `LICENSE` MIT que faltaba, capturas nuevas, `requirements-dev.txt`, `docs/MCP.md` y `CHANGELOG.md`.
+- **Capa MCP + OpenCode (v0.3.0):** servidor MCP Streamable HTTP en `http://127.0.0.1:55558/mcp` con 22 herramientas y 6 recursos, `scripts/start_system.py`, `scripts/install_opencode.py` y la skill `iniciar-kromaflow`.
 
 Próximos pasos de mantenimiento: flujo de CI, más pruebas end-to-end y un plan de migración a Transformers 5.
 
@@ -47,6 +48,17 @@ Próximos pasos de mantenimiento: flujo de CI, más pruebas end-to-end y un plan
 > Consulta [**INSTALLATION-es.md**](INSTALLATION-es.md) para instrucciones detalladas sobre cómo instalar KromaFlow en **Windows**, **Linux** y **macOS**, incluyendo dependencias del sistema, configuración de GPU y solución de problemas.
 >
 > 🇬🇧 Prefer English? See [**INSTALLATION.md**](INSTALLATION.md).
+
+---
+
+## 🔌 Capa MCP (OpenCode) — v0.3.0
+
+KromaFlow expone ahora su motor de pipelines, la cola compartida, resultados, ajustes y catálogo de pasos como **servidor MCP dentro del backend FastAPI** (mismo proceso; Streamable HTTP en `http://127.0.0.1:55558/mcp`, solo loopback):
+
+- **22 herramientas + 6 recursos** (`kromaflow://guide`, `steps`, `pipelines`, `results`, `queue`, `settings`): crear/validar/guardar pipelines, ejecutar trabajos individuales, por lote o en cola, listar/exportar/borrar resultados y distribuciones, gestionar el token HF y descargar modelos inactivos.
+- **Registro en OpenCode y skill:** `python3 scripts/install_opencode.py` copia la skill `iniciar-kromaflow` y registra el servidor MCP remoto `kromaflow` en `~/.config/opencode/opencode.json`.
+- **Arranque/parada verificable:** `python3 scripts/start_system.py` inicia backend+MCP y Vite con chequeos de salud (`--status`, `--dry-run`, `--stop`, `--restart`, `--no-frontend`).
+- Referencia completa (herramientas, recursos, formato de pipeline, seguridad y límites): [**docs/MCP.md**](docs/MCP.md).
 
 ---
 
@@ -208,6 +220,7 @@ cd frontend && npm run test
 | **IA/ML** | Real-ESRGAN, BRIA RMBG-1.4, PyTorch, ONNX Runtime |
 | **Formatos de Salida** | PNG, JPEG, AVIF, ICO, WebP |
 | **Distribución** | HTML SRCSet, Paquetes de favicons, Archivos ZIP |
+| **MCP** | Python MCP SDK 1.30 (FastMCP), Streamable HTTP `/mcp`, 22 herramientas + 6 recursos |
 
 ---
 

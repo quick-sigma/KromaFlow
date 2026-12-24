@@ -2,6 +2,42 @@
 
 All notable changes to KromaFlow are documented here.
 
+## [0.3.0] — 2026-12-24
+
+MCP layer, OpenCode integration and start/stop skill.
+
+### Added
+
+- **MCP layer in the backend** (`Backend/mcp_layer.py`, FastMCP 1.30, 22 tools + 6 resources)
+  served over **Streamable HTTP at `http://127.0.0.1:55558/mcp`** from the same FastAPI
+  process, sharing queue, settings, models, metadata and storage with the UI.
+- Tools for catalog/discovery (`overview`, `list_steps`, `get_step`,
+  `list_pipeline_examples`, `validate_pipeline`), pipeline library (`save_pipeline`,
+  `list_pipelines`, `get_pipeline`, `delete_pipeline`), execution (`process_image`,
+  `process_batch`, `enqueue_images`, `get_queue_status`, `wait_for_jobs`),
+  results/distributions (`list_results`, `get_result`, `export_result`, `delete_result`)
+  and settings/models (`get_settings`, `set_hf_token`, `clear_hf_token`,
+  `unload_idle_models`).
+- Resources: `kromaflow://guide`, `kromaflow://steps`, `kromaflow://pipelines`,
+  `kromaflow://results`, `kromaflow://queue`, `kromaflow://settings`.
+- **`scripts/install_opencode.py`** (idempotent, backs up config) installs the
+  `iniciar-kromaflow` skill and registers the remote MCP server `kromaflow` in OpenCode.
+- **`skills/iniciar-kromaflow/SKILL.md`** + **`scripts/start_system.py`** (stdlib-only,
+  `--status`, `--dry-run`, `--stop`, `--restart`, `--no-frontend`, PID/log checks)
+  to start backend+MCP and frontend verifiably.
+- **`Backend/tests/test_mcp.py`**: 13 tests covering tools, pipeline library, sync
+  processing, distributions, export/delete, settings, `KROMAFLOW_MCP_ROOTS` and a real
+  Streamable HTTP integration test with uvicorn + MCP client + shared queue.
+- `docs/MCP.md` reference.
+
+### Changed
+
+- `Backend/main.py`: mounts the MCP app at `/mcp` (root mount after existing routes),
+  enters `mcp.session_manager.run()` in lifespan, and supports
+  `KROMAFLOW_STORAGE_DIR` (used for isolated tests/deployments).
+- `Backend/requirements.txt`: added `mcp==1.30.0`.
+- Frontend package version bumped to `0.3.0`.
+
 ## [0.2.0] — 2026-12-24
 
 Maintenance update: KromaFlow returns to active maintenance with refreshed

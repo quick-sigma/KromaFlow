@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import uuid
 from datetime import datetime, timezone
 from io import BytesIO
@@ -22,6 +23,7 @@ from PIL import Image
 # Import steps_config to trigger @register decorators so the step registry
 # is populated before any request reaches the /api/steps endpoint.
 import steps_config  # noqa: F401  # register side-effect
+import mcp_layer
 from model_manager import ModelManager
 from settings import Settings
 from step import Pipeline, PipelineResult, get_registered_steps, _step_id_map
@@ -33,10 +35,11 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Configure the queue manager and start the model idle-unloader on startup."""
+    """Configure the queue manager, model idle-unloader and the MCP session manager."""
     _configure_queue_manager()
     _start_model_idle_monitor()
-    yield
+    async with mcp_layer.mcp.session_manager.run():
+        yield
 
 
 app = FastAPI(title="Image Prepare API", lifespan=lifespan)
@@ -284,7 +287,12 @@ async def enqueue_for_processing(
 
 # ── Blob storage ─────────────────────────────────────────────────────────────
 
-STORAGE_DIR = Path(__file__).parent / "storage" / "processed"
+STORAGE_DIR = Path(
+    os.environ.get(
+        "KROMAFLOW_STORAGE_DIR",
+        str(Path(__file__).parent / "storage" / "processed"),
+    )
+).expanduser()
 _METADATA_FILE = STORAGE_DIR / "metadata.json"
 
 # Maximum accepted upload size (50 MB).
@@ -675,3 +683,11 @@ def delete_processed_image(image_id: str):
         _save_metadata(_processed_metadata)
 
     return Response(status_code=204)
+
+
+# ── MCP layer (Streamable HTTP at /mcp) ─────────────────────────────────────
+# Mounted last so /api/*, /docs and / keep priority; MCP lives at
+# http://127.0.0.1:55558/mcp and shares this process state (queue, settings,
+# storage, metadata). The session manager is entered from lifespan().
+_mcp_http_app = mcp_layer.mcp.streamable_http_app()
+app.mount("/", _mcp_http_app)
