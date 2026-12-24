@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      '@Logo': path.resolve(__dirname, '../Logo'),
+      '@Logo': path.resolve(import.meta.dirname, '../Logo'),
     },
   },
   test: {

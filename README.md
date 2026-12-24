@@ -18,6 +18,29 @@
 
 ---
 
+## 🛠️ Project status — maintenance update (December 2026)
+
+KromaFlow is back under active maintenance. The December 2026 update refreshes the stack and leaves the test suite green:
+
+- **Frontend:** React 19.3, Vite 8.4, TypeScript 7.1, Tailwind CSS 4.3, Framer Motion 15, i18next 27, Zustand 5.1, Vitest 5.1. `jsdom` is pinned to 30.1.x while Vitest 5.1 resolves its jsdom 31 Blob compatibility issue.
+- **Backend:** FastAPI 0.168, Uvicorn 0.58, Pillow 13 (native AVIF), OpenCV 5.1, ONNX Runtime 1.32, `remove-ai-watermarks` 0.94.5, PyTorch 2.16, Transformers 4.57 (kept on 4.x for `AutoModelForImageSegmentation`), NumPy 2.5.
+- **Quality:** **315 backend tests + 183 frontend tests** passing; frontend lint and production build clean; AVIF, favicon and watermark steps working again.
+- **Docs & licensing:** added the missing MIT `LICENSE`, fresh screenshots, `requirements-dev.txt` and `CHANGELOG.md`.
+
+Next maintenance steps: CI workflow, additional end-to-end tests and a migration plan for Transformers 5.
+
+## 📸 Screenshots
+
+| Workspace: pipeline + batch queue | Step configuration |
+|---|---|
+| ![KromaFlow workspace](docs/screenshots/en/workspace.webp) | ![Resize step configuration](docs/screenshots/en/resize-config.webp) |
+
+| Step library | Processed image explorer |
+|---|---|
+| ![Pipeline step library](docs/screenshots/en/step-library.webp) | ![Processed image explorer](docs/screenshots/es/image-explorer.webp) |
+
+---
+
 ## 🎬 Demos
 
 <p align="center">
@@ -186,8 +209,8 @@ Use it on `localhost` for your own workflows. If you need production-grade image
 Or manually:
 
 ```bash
-# Backend tests
-cd Backend && source .venv/bin/activate && pytest
+# Backend tests (install dev dependencies once: pytest)
+cd Backend && source .venv/bin/activate && pip install -r requirements-dev.txt && pytest
 
 # Frontend tests
 cd frontend && npm run test

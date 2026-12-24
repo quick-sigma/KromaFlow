@@ -134,15 +134,10 @@ export default function PipelineEditor() {
 
   // ── Pipeline save / load state ──────────────────────────────────────
   const [pipelineName, setPipelineName] = useState('')
-  const [savedPipelines, setSavedPipelines] = useState<SavedPipeline[]>([])
+  const [savedPipelines, setSavedPipelines] = useState<SavedPipeline[]>(() => loadSavedPipelines())
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [isSaveModalOpen, setSaveModalOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
-
-  // Load saved pipelines from localStorage on mount
-  useEffect(() => {
-    setSavedPipelines(loadSavedPipelines())
-  }, [])
 
   // Close dropdown when clicking outside
   useEffect(() => {
