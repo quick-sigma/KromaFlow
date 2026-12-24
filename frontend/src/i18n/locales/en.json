@@ -2,7 +2,9 @@
   "fileInput": {
     "loadImages": "Load Images",
     "loadOrDrag": "Load or drag images",
-    "supportedFormats": "PNG, JPEG, GIF, WebP, AVIF, BMP, TIFF, SVG"
+    "supportedFormats": "PNG, JPEG, GIF, WebP, AVIF, BMP, TIFF, SVG",
+    "eyebrow": "FIG. 00 — Raw matter",
+    "dropHint": "Drop to open the archive"
   },
   "miniatureOptions": {
     "remove": "Remove",
@@ -24,7 +26,8 @@
     "processed": "Processed",
     "noImages": "No images loaded",
     "clearToProcess": "Clear all images to process",
-    "clearProcessed": "Clear all processed images"
+    "clearProcessed": "Clear all processed images",
+    "emptyEyebrow": "The archive is empty"
   },
   "pipelineEditor": {
     "header": "Pipeline Editor",
@@ -39,7 +42,9 @@
     "missingOutputTooltip": "Your pipeline needs an output step — add one to enable image processing",
     "saveDialogTitle": "Save Pipeline",
     "saveDialogNameLabel": "Pipeline name",
-    "saveDialogPlaceholder": "Enter pipeline name…"
+    "saveDialogPlaceholder": "Enter pipeline name…",
+    "eyebrow": "FIG. 01 — The rite",
+    "emptyEyebrow": "No seals yet"
   },
   "stepSearch": {
     "placeholder": "Search steps…",
@@ -127,6 +132,13 @@
     "failed": "Failed",
     "enqueuing": "Enqueuing…",
     "globalProgress": "Processing Queue",
-    "pipelineDisabledTooltip": "Pipeline editing is disabled while images are being processed"
+    "pipelineDisabledTooltip": "Pipeline editing is disabled while images are being processed",
+    "working": "Shaping the matter…"
+  },
+  "chrome": {
+    "topbarLeft": "Archive open — Vol. I",
+    "topbarCenter": "KromaFlow · Pipeline engine · Pyramidbuilder",
+    "topbarRight": "Local · no cloud",
+    "brandEyebrow": "Pyramidbuilder · Image archive"
   }
 }

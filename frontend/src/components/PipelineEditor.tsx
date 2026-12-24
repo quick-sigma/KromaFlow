@@ -20,6 +20,7 @@ import StepSearch from './StepSearch'
 import StepConfigDialog from './StepConfigDialog'
 import SavePipelineDialog from './SavePipelineDialog'
 import PipelineFlowGraph from './PipelineFlowGraph'
+import BrandMark from './BrandMark'
 import { usePipelineStore } from '../stores/pipeline'
 import { useQueueStore } from '../stores/processing-queue'
 import type { StepInfo, StepVariant } from '../stores/steps'
@@ -431,19 +432,25 @@ export default function PipelineEditor() {
     <div
       className="w-80 shrink-0 flex flex-col max-h-full overflow-x-hidden"
       style={{
-        backgroundColor: 'var(--bg-main)',
-        borderRight: '1px solid var(--border-subtle)',
+        background:
+          'linear-gradient(180deg, rgba(4, 11, 29, 0.9) 0%, rgba(4, 11, 29, 0.78) 100%)',
+        borderRight: '1px solid var(--line)',
       }}
     >
       {/* ── Header ───────────────────────────────────────────────── */}
-      <div className="px-6 py-4 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
-        <h2 className="text-sm uppercase tracking-wider"
+      <div className="px-6 py-4 border-b" style={{ borderColor: 'var(--line)' }}>
+        <p className="pb-eyebrow mb-1.5">{t('pipelineEditor.eyebrow')}</p>
+        <h2
+          className="pb-glitch"
           style={{
-            color: 'var(--text-main)',
+            color: 'var(--ice)',
             fontFamily: 'var(--font-heading)',
-            fontSize: '1.1rem',
-            letterSpacing: '0.05em',
-          }}>
+            fontSize: '1.55rem',
+            fontWeight: 500,
+            lineHeight: 1,
+            letterSpacing: '-0.01em',
+          }}
+        >
           {t('pipelineEditor.header')}
         </h2>
       </div>
@@ -454,16 +461,17 @@ export default function PipelineEditor() {
           <button
             type="button"
             onClick={() => setDropdownOpen((o) => !o)}
-            className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg transition-colors cursor-pointer
+            className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-[3px] transition-colors cursor-pointer
                        focus-within:border-[var(--brand-primary)] hover:border-[var(--brand-primary)]"
             style={{
-              backgroundColor: 'rgba(21, 21, 21, 0.8)',
+              backgroundColor: 'rgba(6, 17, 42, 0.78)',
               border: '1px solid var(--border-subtle)',
-              color: 'var(--text-muted)',
-              borderRadius: '8px',
+              color: 'var(--mist)',
+              borderRadius: '3px',
               fontFamily: 'var(--font-ui)',
-              fontSize: '0.9rem',
-              fontWeight: 400,
+              fontSize: '0.76rem',
+              fontWeight: 500,
+              letterSpacing: '0.04em',
             }}
           >
             <span className="truncate">
@@ -478,10 +486,12 @@ export default function PipelineEditor() {
 
           {dropdownOpen && (
             <div
-              className="absolute top-full left-0 right-0 mt-1 z-20 rounded-lg shadow-xl overflow-hidden"
+              className="absolute top-full left-0 right-0 mt-1 z-20 rounded-[3px] shadow-xl overflow-hidden"
               style={{
-                backgroundColor: 'var(--bg-main)',
-                border: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-elevated)',
+                border: '1px solid var(--line-strong)',
+                boxShadow: '0 26px 60px -30px rgba(0, 0, 0, 0.95)',
+                backdropFilter: 'blur(16px)',
               }}
             >
               {savedPipelines.length === 0 ? (
@@ -510,7 +520,7 @@ export default function PipelineEditor() {
                       style={{ color: 'var(--text-muted)' }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.color = 'var(--brand-accent)'
-                        e.currentTarget.style.backgroundColor = 'rgba(242,95,92,0.1)'
+                        e.currentTarget.style.backgroundColor = 'rgba(255, 107, 166, 0.12)'
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.color = 'var(--text-muted)'
@@ -545,9 +555,22 @@ export default function PipelineEditor() {
       {/* ── Pipeline flow graph ──────────────────────────────────── */}
       <div className="flex-1 overflow-y-auto">
         {pipelineSteps.length === 0 && (
-          <p className="text-sm text-center py-8 px-3" style={{ color: 'var(--text-muted)' }}>
-            {t('pipelineEditor.emptyState')}
-          </p>
+          <div className="flex flex-col items-center text-center py-10 px-5">
+            <BrandMark className="w-16 h-16 text-[var(--ice)] opacity-25 mb-4" />
+            <p className="pb-eyebrow mb-2" style={{ color: 'var(--cyan)' }}>
+              {t('pipelineEditor.emptyEyebrow')}
+            </p>
+            <p
+              style={{
+                color: 'var(--mist)',
+                fontFamily: 'var(--font-body)',
+                fontSize: '0.9rem',
+                lineHeight: 1.55,
+              }}
+            >
+              {t('pipelineEditor.emptyState')}
+            </p>
+          </div>
         )}
         <PipelineFlowGraph
           steps={pipelineSteps}
@@ -565,17 +588,18 @@ export default function PipelineEditor() {
             type="button"
             disabled={isProcessing}
             onClick={() => setSearchOpen(true)}
-            className="w-full px-4 py-2 rounded-lg transition-all duration-200 cursor-pointer
+            className="w-full px-2.5 py-2 rounded-[3px] transition-all duration-200 cursor-pointer
                        disabled:opacity-40 disabled:cursor-not-allowed
-                       flex items-center justify-center gap-2"
+                       flex items-center justify-center gap-1.5 whitespace-nowrap"
             style={{
               border: '1.5px solid var(--brand-primary)',
-              color: 'var(--brand-primary)',
+              color: 'var(--ice)',
               background: 'transparent',
               fontFamily: 'var(--font-ui)',
-              fontSize: '0.9rem',
-              fontWeight: 700,
-              letterSpacing: '0.02em',
+              fontSize: '0.64rem',
+              fontWeight: 600,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
             }}
             onMouseEnter={(e) => {
               if (!isProcessing) {
@@ -586,7 +610,7 @@ export default function PipelineEditor() {
             onMouseLeave={(e) => {
               if (!isProcessing) {
                 e.currentTarget.style.background = 'transparent'
-                e.currentTarget.style.color = 'var(--brand-primary)'
+                e.currentTarget.style.color = 'var(--ice)'
               }
             }}
           >
@@ -597,7 +621,7 @@ export default function PipelineEditor() {
             <div
               role="tooltip"
               className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2
-                         px-3 py-1.5 text-white text-xs rounded-lg
+                         px-3 py-1.5 text-white text-xs rounded-[3px]
                          shadow-lg whitespace-nowrap opacity-0 group-hover/tooltip:opacity-100
                          transition-opacity pointer-events-none z-50"
               style={{ backgroundColor: 'var(--bg-main)' }}
@@ -614,7 +638,7 @@ export default function PipelineEditor() {
             <div
               role="tooltip"
               className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2
-                         px-3 py-1.5 text-white text-xs rounded-lg
+                         px-3 py-1.5 text-white text-xs rounded-[3px]
                          shadow-lg whitespace-nowrap opacity-0 group-hover/tooltip:opacity-100
                          transition-opacity pointer-events-none z-50"
               style={{ backgroundColor: 'var(--bg-main)' }}
@@ -632,14 +656,15 @@ export default function PipelineEditor() {
           type="button"
           disabled={pipelineSteps.length === 0 || isProcessing}
           onClick={handleSavePipeline}
-          className="w-full px-4 py-2 rounded-lg text-white transition-all duration-200 cursor-pointer
+          className="w-full px-4 py-2 rounded-[3px] text-white transition-all duration-200 cursor-pointer
                      disabled:opacity-40 disabled:cursor-not-allowed"
           style={{
             backgroundColor: 'var(--brand-primary)',
             fontFamily: 'var(--font-ui)',
-            fontSize: '0.9rem',
-            fontWeight: 700,
-            letterSpacing: '0.02em',
+            fontSize: '0.7rem',
+            fontWeight: 600,
+            letterSpacing: '0.1em',
+            textTransform: 'uppercase',
           }}
           onMouseEnter={(e) => {
             if (!(pipelineSteps.length === 0 || isProcessing)) {

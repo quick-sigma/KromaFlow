@@ -1,7 +1,7 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "KromaFlow — node-based image processing pipeline (frontend)",
   "type": "module",
   "engines": {
@@ -16,6 +16,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "framer-motion": "^15.0.3",
     "i18next": "^27.2.16",

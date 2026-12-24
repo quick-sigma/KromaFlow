@@ -5,6 +5,8 @@ import MiniatureList from './components/MiniatureList'
 import Navbar from './components/Navbar'
 import PipelineEditor from './components/PipelineEditor'
 import SettingsDialog from './components/SettingsDialog'
+import ParticleField from './components/ParticleField'
+import BrandMark from './components/BrandMark'
 import { useImagesStore } from './stores/images'
 import { usePipelineStore } from './stores/pipeline'
 import { useQueueStore } from './stores/processing-queue'
@@ -14,9 +16,6 @@ import { syncEngine } from './stores/sync-engine'
 /**
  * Hydration gate — waits for all Zustand persist stores to rehydrate
  * and for image blobs to be reconstructed before rendering the main UI.
- *
- * This ensures that on page refresh the user sees the exact same state
- * they left off with — images, pipeline, and step cache all restored.
  */
 function useHydrationGate() {
   const [ready, setReady] = useState(false)
@@ -25,10 +24,8 @@ function useHydrationGate() {
     let cancelled = false
 
     async function init() {
-      // Ensure SyncEngine is initialized (in case of race conditions)
       await syncEngine.ready()
 
-      // Force rehydration for all persisted stores
       await Promise.all([
         usePipelineStore.persist.rehydrate(),
         useImagesStore.persist.rehydrate(),
@@ -36,7 +33,6 @@ function useHydrationGate() {
 
       if (cancelled) return
 
-      // Recreate File objects and blob URLs from IndexedDB blobs
       await useImagesStore.getState().hydrateBlobs()
 
       if (!cancelled) {
@@ -57,18 +53,44 @@ function useHydrationGate() {
 function LoadingScreen() {
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center text-white"
-      style={{ backgroundColor: 'var(--bg-main)' }}
+      className="min-h-screen flex flex-col items-center justify-center text-white relative overflow-hidden"
+      style={{ backgroundColor: 'transparent' }}
     >
-      <div
-        className="w-8 h-8 border-2 rounded-full animate-spin mb-4"
-        style={{
-          borderColor: 'var(--brand-primary)',
-          borderTopColor: 'transparent',
-        }}
-        role="status"
-      />
-      <p style={{ color: 'var(--text-muted)' }} className="text-sm">Restoring session…</p>
+      <ParticleField active />
+      <div className="relative z-10 flex flex-col items-center">
+        <div
+          className="relative w-20 h-20 rounded-full flex items-center justify-center mb-6"
+          style={{
+            border: '1px solid var(--line-strong)',
+            background:
+              'radial-gradient(70% 70% at 50% 35%, rgba(126, 227, 255, 0.16) 0%, rgba(4, 11, 29, 0.7) 72%)',
+            boxShadow: '0 0 50px -18px rgba(126, 227, 255, 0.8)',
+          }}
+        >
+          <BrandMark className="w-12 h-12 text-[var(--ice)] pb-spin-slow" />
+          <div
+            className="absolute inset-[-7px] rounded-full border-2 animate-spin"
+            style={{ borderColor: 'var(--brand-primary)', borderTopColor: 'transparent' }}
+            role="status"
+          />
+        </div>
+        <p
+          className="pb-eyebrow mb-2"
+          style={{ color: 'var(--cyan)', letterSpacing: '0.2em' }}
+        >
+          Abriendo el archivo
+        </p>
+        <p
+          style={{
+            color: 'var(--mist)',
+            fontFamily: 'var(--font-heading)',
+            fontSize: '1.5rem',
+            fontStyle: 'italic',
+          }}
+        >
+          Restoring session…
+        </p>
+      </div>
     </div>
   )
 }
@@ -79,7 +101,6 @@ function App() {
   const addImages = useImagesStore((state) => state.addImages)
   const [isSettingsOpen, setSettingsOpen] = useState(false)
 
-  // Queue WebSocket + progress
   const connectWebSocket = useQueueStore((state) => state.connectWebSocket)
   const disconnectWebSocket = useQueueStore((state) => state.disconnectWebSocket)
   const stats = useQueueStore((state) => state.stats)
@@ -95,14 +116,12 @@ function App() {
     }
   }, [ready, connectWebSocket, disconnectWebSocket])
 
-  // Sync persisted settings to the backend after hydration
   const syncToBackend = useSettingsStore((s) => s.syncToBackend)
   const checkBackendStatus = useSettingsStore((s) => s.checkBackendStatus)
   useEffect(() => {
     if (ready) {
       syncToBackend()
     } else {
-      // Even before hydration, check if the backend has a token
       checkBackendStatus()
     }
   }, [ready, syncToBackend, checkBackendStatus])
@@ -118,92 +137,117 @@ function App() {
     return <LoadingScreen />
   }
 
-  // Compute total jobs and completed jobs for the global progress bar
   const entryValues = Object.values(entries)
   const totalJobs = entryValues.length
   const completedJobs = entryValues.filter(
     (e) => e.status === 'completed' || e.status === 'failed',
   ).length
-  const hasActiveJobs = totalJobs > 0
+  const hasActiveJobs = entryValues.some(
+    (e) => e.status === 'enqueued' || e.status === 'processing',
+  )
 
   return (
     <div
-      className="h-screen flex flex-col text-white"
-      style={{ backgroundColor: 'var(--bg-main)' }}
+      className={`h-screen flex flex-col text-white relative overflow-hidden ${
+        hasActiveJobs ? 'pb-processing-active pb-processing-scan' : ''
+      }`}
+      style={{ backgroundColor: 'transparent' }}
     >
-      <Navbar onOpenSettings={() => setSettingsOpen(true)} />
+      {/* ── Cielo de partículas: ambiente en reposo, flujos en procesamiento ── */}
+      <ParticleField active={hasActiveJobs} />
 
-      <div className="flex flex-1 min-h-0">
-        <PipelineEditor />
+      <div className="relative z-10 flex flex-col h-full min-h-0">
+        <Navbar onOpenSettings={() => setSettingsOpen(true)} />
 
-        {/* ── Image area with processing bar at the bottom ──────────── */}
-        <div className="flex-1 flex flex-col min-h-0">
-          <div className="flex-1 flex flex-col gap-6 p-6 overflow-y-auto">
-            <FileInput onChange={handleFileChange} />
-            <MiniatureList />
-          </div>
+        <div className="flex flex-1 min-h-0 relative">
+          <PipelineEditor />
 
-          {/* ── Global processing bar (sticky bottom inside container) ─ */}
-          {hasActiveJobs && (
+          {/* ── Área de imágenes + barra de procesamiento ───────────── */}
+          <div className="flex-1 flex flex-col min-h-0 relative">
             <div
-              className="sticky bottom-0 px-6 py-3"
-              style={{
-                backgroundColor: 'var(--bg-main)',
-                borderTop: '1px solid var(--border-subtle)',
-              }}
-            >
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 shrink-0">
-                  <div
-                    className="w-2 h-2 rounded-full animate-pulse"
-                    style={{ backgroundColor: 'var(--brand-primary)' }}
-                  />
+              className="absolute inset-0 pb-grid pointer-events-none"
+              style={{ opacity: 0.55 }}
+              aria-hidden="true"
+            />
+
+            <div className="flex-1 flex flex-col gap-6 p-6 overflow-y-auto relative z-10">
+              <FileInput onChange={handleFileChange} />
+              <MiniatureList />
+            </div>
+
+            {/* ── Barra global de procesamiento ─────────────────────── */}
+            {hasActiveJobs && (
+              <div className="sticky bottom-0 px-6 py-3.5 pb-processing-dock z-20">
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
+                      <span
+                        className="absolute inset-0 rounded-full"
+                        style={{ border: '1px solid var(--line-strong)' }}
+                        aria-hidden="true"
+                      />
+                      <BrandMark className="w-5 h-5 text-[var(--ice)] pb-spin-slow" />
+                    </div>
+                    <div className="flex flex-col leading-tight">
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-ui)',
+                          fontSize: '8.5px',
+                          fontWeight: 500,
+                          letterSpacing: '0.18em',
+                          textTransform: 'uppercase',
+                          color: 'var(--faint)',
+                        }}
+                      >
+                        {t('queue.globalProgress')}
+                      </span>
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-heading)',
+                          fontSize: '1.08rem',
+                          fontStyle: 'italic',
+                          color: 'var(--ice)',
+                        }}
+                      >
+                        {t('queue.working')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 relative">
+                    <div className="pb-progress-track rounded-full h-3">
+                      <div
+                        className="pb-progress-fill rounded-full"
+                        style={{ width: `${globalProgress}%` }}
+                      />
+                      <div className="pb-progress-sparks rounded-full" />
+                    </div>
+                  </div>
+
                   <span
-                    className="whitespace-nowrap"
+                    className="text-xs whitespace-nowrap shrink-0 tabular-nums"
                     style={{
-                      color: 'var(--text-muted)',
-                      fontFamily: 'var(--font-heading)',
-                      fontSize: '0.9rem',
+                      color: 'var(--ice)',
+                      fontFamily: 'var(--font-ui)',
+                      fontWeight: 600,
+                      letterSpacing: '0.08em',
                     }}
                   >
-                    {t('queue.globalProgress')}
+                    <span style={{ color: 'var(--cyan)' }}>{completedJobs}</span>
+                    <span style={{ color: 'var(--faint)' }}>/{totalJobs}</span>
+                    {stats.totalFailed > 0 && (
+                      <span className="ml-2" style={{ color: 'var(--brand-accent)' }}>
+                        ({stats.totalFailed} {t('queue.failed').toLowerCase()})
+                      </span>
+                    )}
                   </span>
                 </div>
-
-                <div className="flex-1 rounded-full h-3 overflow-hidden"
-                  style={{ backgroundColor: 'rgba(199, 211, 191, 0.1)' }}>
-                  <div
-                    className="h-full rounded-full transition-all duration-500 ease-out"
-                    style={{
-                      width: `${globalProgress}%`,
-                      background: 'linear-gradient(90deg, var(--brand-primary) 0%, var(--brand-accent) 100%)',
-                      boxShadow: '0 0 8px rgba(102,44,145,0.4), 0 0 16px rgba(242,95,92,0.2)',
-                    }}
-                  />
-                </div>
-
-                <span
-                  className="text-xs whitespace-nowrap shrink-0"
-                  style={{
-                    color: 'var(--text-muted)',
-                    fontFamily: 'var(--font-ui)',
-                    fontWeight: 700,
-                  }}
-                >
-                  {completedJobs}/{totalJobs}
-                  {stats.totalFailed > 0 && (
-                    <span className="ml-1" style={{ color: 'var(--brand-accent)' }}>
-                      ({stats.totalFailed} {t('queue.failed').toLowerCase()})
-                    </span>
-                  )}
-                </span>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
 
-      {/* ── Settings dialog ────────────────────────────────────────── */}
       {isSettingsOpen && (
         <SettingsDialog onClose={() => setSettingsOpen(false)} />
       )}

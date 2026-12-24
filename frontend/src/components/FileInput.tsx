@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HiUpload } from 'react-icons/hi'
+import BrandMark from './BrandMark'
 
 const IMAGE_ACCEPT = [
   'image/png',
@@ -103,7 +104,7 @@ export default function FileInput({ onChange, ...props }: FileInputProps) {
   }
 
   return (
-    <div className="w-full max-w-xl mx-auto">
+    <div className="w-full max-w-2xl mx-auto">
       <input
         ref={inputRef}
         type="file"
@@ -115,7 +116,7 @@ export default function FileInput({ onChange, ...props }: FileInputProps) {
         {...props}
       />
 
-      {/* ── Dropzone ─────────────────────────────────────────────── */}
+      {/* ── Dropzone: lámina de archivo Pyramidbuilder ───────────── */}
       <div
         onClick={() => inputRef.current?.click()}
         onKeyDown={(e) => {
@@ -127,40 +128,67 @@ export default function FileInput({ onChange, ...props }: FileInputProps) {
         role="button"
         tabIndex={0}
         data-testid="file-dropzone"
-        className={`
-          relative w-full border-2 border-dashed rounded-xl py-8
-          flex flex-col items-center justify-center gap-3
-          cursor-pointer select-none
-          transition-all duration-200
-          ${
-            isDragging
-              ? 'shadow-[inset_0_0_30px_rgba(102,44,145,0.15)]'
-              : 'hover:shadow-[inset_0_2px_12px_rgba(0,0,0,0.5)]'
-          }
-        `}
+        className="pb-frame pb-dropzone-grid relative w-full rounded-[3px] px-6 py-9 flex flex-col items-center justify-center gap-2 cursor-pointer select-none transition-all duration-300 overflow-hidden"
         style={{
-          borderColor: isDragging ? 'var(--brand-primary)' : 'var(--border-subtle)',
-          backgroundColor: isDragging ? 'rgba(102,44,145,0.08)' : 'transparent',
+          border: '1px dashed',
+          borderColor: isDragging ? 'var(--cyan)' : 'var(--line-strong)',
+          backgroundColor: isDragging
+            ? 'rgba(126, 227, 255, 0.06)'
+            : 'rgba(4, 11, 29, 0.28)',
+          boxShadow: isDragging
+            ? 'inset 0 0 70px rgba(126, 227, 255, 0.12), 0 0 42px -20px rgba(126, 227, 255, 0.8)'
+            : 'inset 0 0 60px rgba(7, 20, 52, 0.55)',
         }}
       >
-        <HiUpload
-          className="text-5xl transition-colors duration-200"
-          style={{ color: isDragging ? 'var(--brand-accent)' : 'var(--brand-accent)' }}
-        />
-        <p style={{
-            color: 'var(--text-main)',
+        <span
+          className="pb-eyebrow absolute top-4 left-1/2 -translate-x-1/2 whitespace-nowrap"
+          style={{ opacity: 0.8 }}
+        >
+          {t('fileInput.eyebrow')}
+        </span>
+
+        <div
+          className="relative mt-3 mb-1 w-14 h-14 rounded-full flex items-center justify-center transition-transform duration-300"
+          style={{
+            border: '1px solid var(--line-strong)',
+            background:
+              'radial-gradient(70% 70% at 50% 35%, rgba(126, 227, 255, 0.14) 0%, rgba(4, 11, 29, 0.55) 72%)',
+            transform: isDragging ? 'scale(1.06)' : 'scale(1)',
+          }}
+        >
+          <BrandMark className="w-8 h-8 text-[var(--ice)]" />
+          <HiUpload
+            className="w-4 h-4 absolute -bottom-1 -right-1"
+            style={{
+              color: isDragging ? 'var(--brand-accent)' : 'var(--cyan)',
+              filter: 'drop-shadow(0 0 6px rgba(126, 227, 255, 0.55))',
+            }}
+          />
+        </div>
+
+        <p
+          className="pb-glitch"
+          style={{
+            color: 'var(--ice)',
             fontFamily: 'var(--font-heading)',
-            fontSize: '1.35rem',
-            fontWeight: 400,
-          }}>
+            fontSize: '1.9rem',
+            fontWeight: 500,
+            lineHeight: 1.05,
+            letterSpacing: '-0.01em',
+          }}
+        >
           {t('fileInput.loadOrDrag')}
         </p>
-        <p style={{
-            color: 'var(--text-muted)',
+        <p
+          style={{
+            color: 'var(--faint)',
             fontFamily: 'var(--font-ui)',
-            fontSize: '0.75rem',
-            letterSpacing: '0.08em',
-          }}>
+            fontSize: '9.5px',
+            fontWeight: 500,
+            letterSpacing: '0.16em',
+            textTransform: 'uppercase',
+          }}
+        >
           {t('fileInput.supportedFormats')}
         </p>
       </div>
@@ -169,14 +197,37 @@ export default function FileInput({ onChange, ...props }: FileInputProps) {
       {isDragging && (
         <div
           data-testid="drop-overlay"
-          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm"
-          style={{ backgroundColor: 'rgba(102, 44, 145, 0.8)' }}
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-md"
+          style={{
+            background:
+              'radial-gradient(75% 70% at 50% 45%, rgba(11, 29, 69, 0.92) 0%, rgba(2, 7, 19, 0.94) 78%)',
+          }}
         >
           <div className="flex flex-col items-center gap-4">
-            <HiUpload className="text-6xl" style={{ color: 'var(--brand-accent)' }} />
-            <p className="text-2xl font-bold text-white">
+            <div
+              className="w-20 h-20 rounded-full flex items-center justify-center pb-pulse-soft"
+              style={{
+                border: '1px solid var(--line-strong)',
+                boxShadow: '0 0 60px -18px rgba(126, 227, 255, 0.8)',
+              }}
+            >
+              <BrandMark className="w-12 h-12 text-[var(--ice)]" />
+            </div>
+            <p
+              className="pb-glitch text-center px-4"
+              style={{
+                color: 'var(--ice)',
+                fontFamily: 'var(--font-heading)',
+                fontSize: '2.2rem',
+                fontWeight: 500,
+                lineHeight: 1,
+              }}
+            >
               {t('fileInput.loadOrDrag')}
             </p>
+            <span className="pb-eyebrow" style={{ color: 'var(--cyan)' }}>
+              {t('fileInput.dropHint')}
+            </span>
           </div>
         </div>
       )}

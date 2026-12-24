@@ -1,118 +1,156 @@
 @import "tailwindcss";
 
-/* ── Cyber-Amethyst Design Tokens ────────────────────────────────────────── */
-/* These are exported as both CSS custom properties (for var() usage) and
-   Tailwind v4 theme values (for bg-brand-primary, text-text-muted, etc.) */
+/* ── Pyramidbuilder · Archivo de imágenes ─────────────────────────────────── */
+/* Identidad visual alineada con Pyramidbuilder: abismo azul profundo, tinta
+   clara, cian y rosa glitch, oro viejo para avisos, tipografía editorial
+   (Cormorant Garamond + Instrument Sans + JetBrains Mono) y motivos de
+   archivo/sello/pirámide. Los tokens se exportan a Tailwind v4 con @theme. */
 
 @theme {
-  --color-bg-main: #151515;
-  --color-brand-primary: #662c91;
-  --color-brand-accent: #f25f5c;
-  --color-text-muted: #c7d3bf;
+  --color-bg-main: #040b1d;
+  --color-brand-primary: #1f6fa2;
+  --color-brand-accent: #ff6ba6;
+  --color-text-muted: #9db2d9;
 
-  /* ── Font families ────────────────────────────────────────────────── */
-  --font-ui: 'Sintony', sans-serif;
-  --font-body: 'Mukta Vaani', sans-serif;
-  --font-heading: 'Varela', sans-serif;
+  --font-ui: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-body: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
 }
 
 :root {
-  --bg-main: #151515;
-  --bg-surface: rgba(114, 97, 163, 0.08);
-  --bg-card: rgba(114, 97, 163, 0.18);
-  --border-subtle: rgba(199, 211, 191, 0.15);
-  --brand-primary: #662c91;
-  --brand-accent: #f25f5c;
-  --text-main: #ffffff;
-  --text-muted: #c7d3bf;
+  /* Paleta Pyramidbuilder */
+  --void: #020713;
+  --abyss: #040b1d;
+  --night: #061130;
+  --deep: #0b1d45;
+  --indigo: #142b66;
+  --ice: #edf3ff;
+  --mist: #c5d5f1;
+  --fog: #9db2d9;
+  --faint: #8ba1cd;
+  --steel: #6179aa;
+  --line: rgba(160, 190, 255, 0.14);
+  --line-strong: rgba(178, 204, 255, 0.32);
+  --cyan: #7ee3ff;
+  --pink: #ff6ba6;
+  --amber: #f4a63a;
+  --amber-soft: #f6be74;
 
-  /* ── Font families (CSS variable mirrors for inline style usage) ──── */
-  --font-ui: 'Sintony', sans-serif;
-  --font-body: 'Mukta Vaani', sans-serif;
-  --font-heading: 'Varela', sans-serif;
+  /* Tokens de superficie y acción */
+  --bg-main: #040b1d;
+  --bg-elevated: rgba(6, 17, 42, 0.94);
+  --bg-panel: rgba(4, 11, 29, 0.74);
+  --bg-surface: rgba(9, 24, 57, 0.58);
+  --bg-card: rgba(14, 33, 78, 0.5);
+  --bg-card-strong: rgba(14, 35, 82, 0.86);
+  --border-subtle: rgba(160, 190, 255, 0.16);
+  --border-strong: rgba(178, 204, 255, 0.34);
+  --brand-primary: #1f6fa2;
+  --brand-primary-bright: #2f8fc7;
+  --brand-accent: #ff6ba6;
+  --brand-accent-strong: #d63f82;
+  --text-main: #edf3ff;
+  --text-muted: #9db2d9;
+
+  /* Fuentes (espejo CSS para estilos inline) */
+  --font-ui: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-body: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
 }
 
-/* ── Global base styles ──────────────────────────────────────────────────── */
+/* ── Base global ─────────────────────────────────────────────────────────── */
+html {
+  background-color: var(--abyss);
+}
+
 body {
-  background-color: var(--bg-main);
+  margin: 0;
+  min-height: 100vh;
   color: var(--text-main);
   font-family: var(--font-body);
+  background-color: var(--abyss);
+  background-image:
+    radial-gradient(120% 90% at 12% -8%, rgba(20, 54, 122, 0.72) 0%, transparent 58%),
+    radial-gradient(70% 55% at 92% 4%, rgba(126, 227, 255, 0.10) 0%, transparent 62%),
+    radial-gradient(75% 65% at 72% 102%, rgba(255, 107, 166, 0.09) 0%, transparent 60%),
+    linear-gradient(180deg, #050e25 0%, #040b1d 55%, #030918 100%);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* ── Base element typography ──────────────────────────────────────────────── */
+/* Grano sutil sobre toda la interfaz (no intercepta clics) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
 button, select, input, textarea {
   font-family: var(--font-ui);
 }
 
-/* ── Dropdown (<select>) styling ─────────────────────────────────────────── */
-/* The select itself */
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ── Selección de texto ──────────────────────────────────────────────────── */
+::selection {
+  background-color: var(--cyan);
+  color: #04112b;
+}
+::-moz-selection {
+  background-color: var(--cyan);
+  color: #04112b;
+}
+
+/* ── Controles de formulario ─────────────────────────────────────────────── */
 select {
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   color: var(--text-main);
   font-family: var(--font-ui);
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
-
 select:hover {
-  background-color: var(--brand-primary);
-  border-color: var(--brand-primary);
-  color: #ffffff;
+  background-color: var(--bg-card-strong);
+  border-color: var(--line-strong);
+  color: var(--ice);
 }
-
 select:focus {
   outline: none;
-  border-color: var(--brand-primary);
-  box-shadow: 0 0 0 2px rgba(102, 44, 145, 0.35);
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(126, 227, 255, 0.22);
 }
-
-/* Option elements inside dropdowns */
 select option {
-  background-color: var(--bg-main);
+  background-color: var(--abyss);
   color: var(--text-main);
   padding: 8px 12px;
 }
-
 select option:hover,
-select option:focus {
-  background-color: var(--brand-primary);
-  color: #ffffff;
-}
-
-/* When the dropdown is open, style the selected option */
+select option:focus,
 select option:checked {
   background-color: var(--brand-primary);
   color: #ffffff;
 }
 
-/* ── Text selection highlight ────────────────────────────────────────────── */
-::selection {
-  background-color: var(--brand-primary);
-  color: #ffffff;
-}
-
-::-moz-selection {
-  background-color: var(--brand-primary);
-  color: #ffffff;
-}
-
-/* ── Custom scrollbars ─────────────────────────────────────────────────────── */
-/* Thin, dark track with brand-primary thumb. Applies to all overflow containers
-   in the sidebar, queue columns, and dialog bodies. */
-
-/* Firefox */
+/* ── Scrollbars ──────────────────────────────────────────────────────────── */
 .custom-scrollbar,
 .overflow-y-auto,
 .overflow-x-auto,
 .overflow-auto {
   scrollbar-width: thin;
-  scrollbar-color: var(--border-subtle) transparent;
+  scrollbar-color: rgba(126, 227, 255, 0.28) transparent;
 }
-
-/* WebKit (Chrome, Safari, Edge) */
 .custom-scrollbar::-webkit-scrollbar,
 .overflow-y-auto::-webkit-scrollbar,
 .overflow-x-auto::-webkit-scrollbar,
@@ -120,26 +158,233 @@ select option:checked {
   width: 6px;
   height: 6px;
 }
-
 .custom-scrollbar::-webkit-scrollbar-track,
 .overflow-y-auto::-webkit-scrollbar-track,
 .overflow-x-auto::-webkit-scrollbar-track,
 .overflow-auto::-webkit-scrollbar-track {
   background: transparent;
 }
-
 .custom-scrollbar::-webkit-scrollbar-thumb,
 .overflow-y-auto::-webkit-scrollbar-thumb,
 .overflow-x-auto::-webkit-scrollbar-thumb,
 .overflow-auto::-webkit-scrollbar-thumb {
-  background: var(--border-subtle);
+  background: linear-gradient(180deg, rgba(126, 227, 255, 0.35), rgba(255, 107, 166, 0.28));
   border-radius: 9999px;
-  transition: background 150ms ease;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover,
-.overflow-y-auto::-webkit-scrollbar-thumb:hover,
-.overflow-x-auto::-webkit-scrollbar-thumb:hover,
-.overflow-auto::-webkit-scrollbar-thumb:hover {
-  background: var(--brand-primary);
+/* ── Lenguaje visual Pyramidbuilder ──────────────────────────────────────── */
+.pb-eyebrow {
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.pb-serif {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.pb-glitch {
+  text-shadow:
+    1px 0 rgba(255, 107, 166, 0.26),
+    -1px 0 rgba(126, 227, 255, 0.30);
+}
+.pb-panel {
+  background:
+    radial-gradient(80% 60% at 12% 0%, rgba(24, 62, 140, 0.35) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(10, 26, 62, 0.84) 0%, rgba(4, 12, 32, 0.88) 100%);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 34px 90px -46px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(237, 243, 255, 0.06);
+  backdrop-filter: blur(16px) saturate(125%);
+}
+.pb-panel-strong {
+  background:
+    radial-gradient(90% 70% at 15% 0%, rgba(28, 70, 155, 0.34) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(7, 19, 46, 0.97) 0%, rgba(3, 9, 24, 0.97) 100%);
+  border: 1px solid var(--line-strong);
+  box-shadow:
+    0 42px 110px -40px rgba(0, 0, 0, 0.96),
+    0 0 0 1px rgba(126, 227, 255, 0.06),
+    inset 0 1px 0 rgba(237, 243, 255, 0.07);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+.pb-frame {
+  position: relative;
+}
+.pb-frame::before,
+.pb-frame::after {
+  content: "+";
+  position: absolute;
+  z-index: 5;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 400;
+  color: var(--faint);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.pb-frame::before {
+  top: 8px;
+  left: 9px;
+}
+.pb-frame::after {
+  right: 9px;
+  bottom: 7px;
+}
+.pb-grid {
+  background-image:
+    linear-gradient(rgba(160, 190, 255, 0.052) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(160, 190, 255, 0.052) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.pb-dropzone-grid {
+  background-image:
+    linear-gradient(rgba(160, 190, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(160, 190, 255, 0.055) 1px, transparent 1px),
+    radial-gradient(75% 90% at 50% 0%, rgba(30, 74, 160, 0.28) 0%, transparent 72%);
+  background-size: 44px 44px, 44px 44px, 100% 100%;
+}
+.pb-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(126, 227, 255, 0.38), rgba(255, 107, 166, 0.28), transparent);
+  opacity: 0.65;
+}
+.pb-row {
+  border: 1px solid var(--border-subtle);
+  background:
+    linear-gradient(180deg, rgba(14, 33, 78, 0.58) 0%, rgba(7, 18, 44, 0.56) 100%);
+  transition: border-color 220ms ease, background-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+}
+.pb-row:hover {
+  border-color: var(--line-strong);
+  box-shadow: 0 10px 30px -20px rgba(126, 227, 255, 0.45);
+}
+
+/* ── Barra de procesamiento ──────────────────────────────────────────────── */
+@keyframes pb-sigil-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes pb-sigil-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes pb-sparks {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 84px 0, 132px 0, 188px 0; }
+}
+@keyframes pb-progress-glow {
+  0%, 100% { box-shadow: 0 0 10px rgba(126, 227, 255, 0.45), 0 0 22px rgba(255, 107, 166, 0.20); }
+  50% { box-shadow: 0 0 18px rgba(126, 227, 255, 0.75), 0 0 36px rgba(255, 107, 166, 0.38); }
+}
+@keyframes pb-scan {
+  from { background-position: 0 0; }
+  to { background-position: 0 100vh; }
+}
+@keyframes pb-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pb-processing-dock {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(4, 12, 32, 0.82) 0%, rgba(3, 9, 24, 0.96) 100%);
+  border-top: 1px solid var(--line-strong);
+  box-shadow:
+    0 -24px 70px -44px rgba(126, 227, 255, 0.55),
+    inset 0 1px 0 rgba(126, 227, 255, 0.12);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+.pb-processing-dock::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--pink), transparent);
+  opacity: 0.8;
+}
+.pb-progress-track {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(160, 190, 255, 0.16);
+  background:
+    linear-gradient(180deg, rgba(3, 9, 24, 0.9), rgba(8, 22, 52, 0.9));
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+.pb-progress-fill {
+  position: relative;
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan) 0%, #8ab8ff 46%, var(--pink) 100%);
+  animation: pb-progress-glow 2.4s ease-in-out infinite;
+  transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+.pb-progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(237, 243, 255, 0.42) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: pb-sparks 2.2s linear infinite;
+  opacity: 0.55;
+}
+.pb-progress-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.65;
+  background-image:
+    radial-gradient(circle, rgba(237, 243, 255, 0.95) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(126, 227, 255, 0.9) 0 1.4px, transparent 2px),
+    radial-gradient(circle, rgba(255, 107, 166, 0.85) 0 1.3px, transparent 2px);
+  background-size: 84px 100%, 132px 100%, 188px 100%;
+  background-repeat: repeat-x;
+  animation: pb-sparks 1.6s linear infinite;
+}
+.pb-processing-scan::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(126, 227, 255, 0.05) 0px,
+    rgba(126, 227, 255, 0.05) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  animation: pb-scan 14s linear infinite;
+}
+.pb-spin-slow {
+  animation: pb-sigil-spin 9s linear infinite;
+}
+.pb-pulse-soft {
+  animation: pb-sigil-pulse 2.2s ease-in-out infinite;
+}
+.pb-fade-up {
+  animation: pb-fade-up 220ms ease-out;
+}
+
+/* Modo movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .pb-processing-scan::before {
+    display: none;
+  }
 }

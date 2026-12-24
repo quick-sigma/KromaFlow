@@ -5,11 +5,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Tema-Cyber--Amethyst-662c91?style=for-the-badge" alt="Tema" />
+  <img src="https://img.shields.io/badge/Tema-Abismo%20%7C%20Cian%20%7C%20Rosa-040b1d?style=for-the-badge&labelColor=7ee3ff" alt="Tema" />
   <img src="https://img.shields.io/badge/Enfoque-Procesamiento--por--Lotes-f25f5c?style=for-the-badge" alt="Lotes" />
   <img src="https://img.shields.io/badge/Editor-Basado--en--Nodos-7261a3?style=for-the-badge" alt="Nodos" />
-  <img src="https://img.shields.io/badge/Stack-Python%20%7C%20React-41b883?style=for-the-badge" alt="Stack" />
-  <img src="https://img.shields.io/badge/IA-Real--ESRGAN%20%7C%20BRIA-ff6b6b?style=for-the-badge" alt="IA" />
+  <img src="https://img.shields.io/badge/Stack-Python%20%7C%20React-7ee3ff?style=for-the-badge&labelColor=040b1d" alt="Stack" />
+  <img src="https://img.shields.io/badge/IA-Real--ESRGAN%20%7C%20BRIA-ff6ba6?style=for-the-badge&labelColor=040b1d" alt="IA" />
 </p>
 
 <p align="center">
@@ -24,21 +24,24 @@ KromaFlow retoma mantenimiento activo. La actualización de diciembre de 2026 re
 
 - **Frontend:** React 19.3, Vite 8.4, TypeScript 7.1, Tailwind CSS 4.3, Framer Motion 15, i18next 27, Zustand 5.1 y Vitest 5.1. `jsdom` queda fijado en 30.1.x mientras Vitest 5.1 resuelve su compatibilidad con Blob de jsdom 31.
 - **Backend:** FastAPI 0.168, Uvicorn 0.58, Pillow 13 (AVIF nativo), OpenCV 5.1, ONNX Runtime 1.32, `remove-ai-watermarks` 0.94.5, PyTorch 2.16, Transformers 4.57 (se mantiene en 4.x por `AutoModelForImageSegmentation`), NumPy 2.5.
-- **Calidad:** **328 pruebas de backend (incluidas 13 de MCP) + 183 de frontend** en verde; lint y build de producción limpios; los pasos de AVIF, favicons y marcas de agua vuelven a funcionar.
+- **Calidad:** **328 pruebas de backend (incluidas 13 de MCP) + 185 de frontend** en verde; lint y build de producción limpios; los pasos de AVIF, favicons y marcas de agua vuelven a funcionar.
 - **Documentación y licencia:** se añadió el `LICENSE` MIT que faltaba, capturas nuevas, `requirements-dev.txt`, `docs/MCP.md` y `CHANGELOG.md`.
 - **Capa MCP + OpenCode (v0.3.0):** servidor MCP Streamable HTTP en `http://127.0.0.1:55558/mcp` con 22 herramientas y 6 recursos, `scripts/start_system.py`, `scripts/install_opencode.py` y la skill `iniciar-kromaflow`.
+- **Identidad visual Pyramidbuilder (v0.4.0):** paleta abismo/tinta/cian/rosa, fuentes propias Cormorant Garamond + Instrument Sans + JetBrains Mono, nueva marca geométrica y favicon, marcos de archivo/esquinas/grano y un campo de partículas interactivo que se vuelve flujos de datos cian/rosa mientras la cola procesa.
 
 Próximos pasos de mantenimiento: flujo de CI, más pruebas end-to-end y un plan de migración a Transformers 5.
 
 ## 📸 Capturas
 
-| Espacio de trabajo: pipeline + cola por lotes | Configuración de paso |
+| Espacio de trabajo: pipeline + resultados | Procesamiento: partículas + barra de cola |
 |---|---|
-| ![Espacio de trabajo de KromaFlow](docs/screenshots/es/workspace.webp) | ![Configuración del paso Resize](docs/screenshots/es/resize-config.webp) |
+| ![Espacio de trabajo de KromaFlow](docs/screenshots/es/workspace.webp) | ![KromaFlow procesando con partículas](docs/screenshots/es/processing.webp) |
 
-| Biblioteca de pasos | Visor de imágenes procesadas |
+| Configuración de paso | Biblioteca de pasos |
 |---|---|
-| ![Biblioteca de pasos del pipeline](docs/screenshots/es/step-library.webp) | ![Visor de imágenes procesadas](docs/screenshots/es/image-explorer.webp) |
+| ![Configuración del paso Resize](docs/screenshots/es/resize-config.webp) | ![Biblioteca de pasos del pipeline](docs/screenshots/es/step-library.webp) |
+
+![Visor de imágenes procesadas](docs/screenshots/es/image-explorer.webp)
 
 ---
 

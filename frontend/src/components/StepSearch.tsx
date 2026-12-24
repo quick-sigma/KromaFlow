@@ -147,17 +147,17 @@ export default function StepSearch({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] backdrop-blur-sm"
-      style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] backdrop-blur-md"
+      style={{ backgroundColor: 'rgba(2, 7, 19, 0.72)' }}
       onClick={handleBackdropClick}
       role="dialog"
       aria-label="Search pipeline steps"
     >
       <div
-        className="w-full max-w-lg rounded-xl shadow-2xl overflow-hidden"
+        className="w-full max-w-lg rounded-[3px] pb-panel-strong pb-frame overflow-hidden"
         style={{
-          backgroundColor: 'var(--bg-main)',
-          border: '1px solid var(--border-subtle)',
+          backgroundColor: 'var(--bg-elevated)',
+          border: '1px solid var(--line-strong)',
           animation: 'stepSearchFadeIn 150ms ease-out',
         }}
       >
@@ -167,7 +167,7 @@ export default function StepSearch({
             <div
               className="h-full w-1/4 rounded-full"
               style={{
-                backgroundColor: 'var(--brand-primary)',
+                background: 'linear-gradient(90deg, var(--cyan), var(--brand-accent))',
                 animation: 'loading-bar 1.2s ease-in-out infinite',
               }}
             />
@@ -206,7 +206,7 @@ export default function StepSearch({
         {/* ── Error ──────────────────────────────────────────────────── */}
         {error && (
           <div className="px-4 py-3 text-sm"
-            style={{ color: 'var(--brand-accent)', backgroundColor: 'rgba(242,95,92,0.1)' }}>
+            style={{ color: 'var(--brand-accent)', backgroundColor: 'rgba(255, 107, 166, 0.12)' }}>
             {error}
           </div>
         )}
@@ -237,7 +237,7 @@ export default function StepSearch({
                 style={{
                   fontFamily: 'var(--font-ui)',
                   backgroundColor: filter === opt.value ? 'var(--brand-primary)' : 'transparent',
-                  color: filter === opt.value ? '#ffffff' : 'var(--text-muted)',
+                  color: filter === opt.value ? 'var(--ice)' : 'var(--text-muted)',
                   boxShadow: filter === opt.value ? '0 1px 3px rgba(0,0,0,0.2)' : 'none',
                 }}
               >
@@ -253,8 +253,8 @@ export default function StepSearch({
           {(excludeVariants.length > 0 || excludeStepIds.length > 0) && (
             <div className="px-4 py-2 text-xs border-b"
               style={{
-                color: '#eab308',
-                backgroundColor: 'rgba(234,179,8,0.1)',
+                color: 'var(--amber-soft)',
+                backgroundColor: 'rgba(255, 107, 166, 0.12)',
                 borderColor: 'var(--border-subtle)',
               }}>
               {t('stepSearch.exclusionNotice')}
@@ -348,7 +348,7 @@ function StepResultItem({
       {/* Step variant label */}
       <span className="inline-block mt-1 text-[10px] font-medium uppercase tracking-wider"
         style={{
-          color: step.variant === 'output_formatter' ? 'var(--text-muted)' : 'var(--brand-primary)',
+          color: step.variant === 'output_formatter' ? 'var(--mist)' : 'var(--cyan)',
           fontFamily: 'var(--font-ui)',
         }}>
         {step.variant === 'output_formatter' ? 'Output' : 'Processor'}

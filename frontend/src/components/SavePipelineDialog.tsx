@@ -55,17 +55,17 @@ export default function SavePipelineDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm"
-      style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
+      className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-md"
+      style={{ backgroundColor: 'rgba(2, 7, 19, 0.72)' }}
       onClick={handleBackdropClick}
       role="dialog"
       aria-label={t('pipelineEditor.saveDialogTitle')}
     >
       <div
-        className="w-full max-w-md rounded-xl shadow-2xl"
+        className="w-full max-w-md rounded-[3px] pb-panel-strong pb-frame"
         style={{
-          backgroundColor: 'var(--bg-main)',
-          border: '1px solid var(--border-subtle)',
+          backgroundColor: 'var(--bg-elevated)',
+          border: '1px solid var(--line-strong)',
           animation: 'savePipelineDialogIn 150ms ease-out',
         }}
       >
@@ -75,10 +75,12 @@ export default function SavePipelineDialog({
           style={{ borderColor: 'var(--border-subtle)' }}
         >
           <h2
-            className="text-lg truncate"
+            className="text-lg truncate pb-glitch"
             style={{
-              color: 'var(--text-main)',
+              color: 'var(--ice)',
               fontFamily: 'var(--font-heading)',
+              fontSize: '1.5rem',
+              fontWeight: 500,
             }}
           >
             {t('pipelineEditor.saveDialogTitle')}
@@ -127,7 +129,7 @@ export default function SavePipelineDialog({
               onChange={(e) => setName(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={t('pipelineEditor.saveDialogPlaceholder')}
-              className="w-full rounded-lg px-3 py-2 text-sm outline-none"
+              className="w-full rounded-[3px] px-3 py-2 text-sm outline-none"
               style={{
                 backgroundColor: 'var(--bg-card)',
                 border: '1px solid var(--border-subtle)',
@@ -149,7 +151,7 @@ export default function SavePipelineDialog({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg transition cursor-pointer"
+            className="px-4 py-2 rounded-[3px] transition cursor-pointer"
             style={{
               color: 'var(--text-muted)',
               fontFamily: 'var(--font-ui)',
@@ -170,7 +172,7 @@ export default function SavePipelineDialog({
           <button
             type="button"
             onClick={() => onSave(name)}
-            className="px-4 py-2 rounded-lg text-white transition cursor-pointer"
+            className="px-4 py-2 rounded-[3px] text-white transition cursor-pointer"
             style={{
               backgroundColor: 'var(--brand-primary)',
               fontFamily: 'var(--font-ui)',

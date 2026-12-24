@@ -151,17 +151,17 @@ export default function StepConfigDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm"
-      style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
+      className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-md"
+      style={{ backgroundColor: 'rgba(2, 7, 19, 0.72)' }}
       onClick={handleBackdropClick}
       role="dialog"
       aria-label={`Configure ${step.name}`}
     >
       <div
-        className="w-full max-w-lg max-h-[80vh] rounded-xl shadow-2xl flex flex-col"
+        className="w-full max-w-lg max-h-[80vh] rounded-[3px] pb-panel-strong pb-frame flex flex-col"
         style={{
-          backgroundColor: 'var(--bg-main)',
-          border: '1px solid var(--border-subtle)',
+          backgroundColor: 'var(--bg-elevated)',
+          border: '1px solid var(--line-strong)',
           animation: 'configDialogIn 150ms ease-out',
         }}
       >
@@ -169,10 +169,12 @@ export default function StepConfigDialog({
         <div className="flex items-center justify-between px-5 py-4 border-b"
           style={{ borderColor: 'var(--border-subtle)' }}>
           <div className="min-w-0">
-            <h2 className="text-lg truncate"
+            <h2 className="text-lg truncate pb-glitch"
               style={{
-                color: 'var(--text-main)',
+                color: 'var(--ice)',
                 fontFamily: 'var(--font-heading)',
+                fontSize: '1.5rem',
+                fontWeight: 500,
               }}>
               {t('stepConfig.configure', { name: step.name })}
             </h2>
@@ -221,7 +223,7 @@ export default function StepConfigDialog({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg transition cursor-pointer"
+            className="px-4 py-2 rounded-[3px] transition cursor-pointer"
             style={{
               color: 'var(--text-muted)',
               fontFamily: 'var(--font-ui)',
@@ -242,7 +244,7 @@ export default function StepConfigDialog({
           <button
             type="button"
             onClick={() => onSave(config)}
-            className="px-4 py-2 rounded-lg text-white transition cursor-pointer"
+            className="px-4 py-2 rounded-[3px] text-white transition cursor-pointer"
             style={{
               backgroundColor: 'var(--brand-primary)',
               fontFamily: 'var(--font-ui)',
@@ -340,7 +342,7 @@ function FieldRenderer({
             checked ? 'bg-purple-500' : 'bg-gray-600'
           }`}
           style={{
-            backgroundColor: checked ? 'var(--brand-primary, #a855f7)' : undefined,
+            backgroundColor: checked ? 'var(--brand-primary, #2f8fc7)' : undefined,
           }}
         >
           <span
@@ -395,7 +397,7 @@ function FieldRenderer({
               const v = parseInt(e.target.value, 10)
               onChange(v)
             }}
-            className="flex-1 h-2 rounded-lg appearance-none cursor-pointer"
+            className="flex-1 h-2 rounded-[3px] appearance-none cursor-pointer"
             style={{ accentColor: 'var(--brand-primary)', backgroundColor: 'var(--bg-card)' }}
           />
           <span className="text-sm w-10 text-right tabular-nums"
@@ -416,7 +418,7 @@ function FieldRenderer({
     const options = resolved.enum!
     const selected = String(currentVal ?? options[0])
     return (
-      <fieldset className="rounded-lg p-3"
+      <fieldset className="rounded-[3px] p-3"
         style={{ border: '1px solid var(--border-subtle)' }}>
         <legend className="text-xs font-semibold uppercase tracking-wider px-1 mb-1"
           style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-ui)' }}>
@@ -453,7 +455,7 @@ function FieldRenderer({
         <select
           value={String(currentVal ?? '')}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full rounded-lg px-3 py-2 text-sm outline-none cursor-pointer"
+          className="w-full rounded-[3px] px-3 py-2 text-sm outline-none cursor-pointer"
           style={{
             backgroundColor: 'var(--bg-card)',
             border: '1px solid var(--border-subtle)',
@@ -482,7 +484,7 @@ function FieldRenderer({
             const v = e.target.value
             onChange(v === '' ? null : isInt ? parseInt(v, 10) : Number(v))
           }}
-          className="w-full rounded-lg px-3 py-2 text-sm outline-none"
+          className="w-full rounded-[3px] px-3 py-2 text-sm outline-none"
           style={{
             backgroundColor: 'var(--bg-card)',
             border: '1px solid var(--border-subtle)',
@@ -502,7 +504,7 @@ function FieldRenderer({
           type="text"
           value={String(currentVal ?? '')}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full rounded-lg px-3 py-2 text-sm outline-none"
+          className="w-full rounded-[3px] px-3 py-2 text-sm outline-none"
           style={{
             backgroundColor: 'var(--bg-card)',
             border: '1px solid var(--border-subtle)',
@@ -517,7 +519,7 @@ function FieldRenderer({
   // Object → nested fields
   if (isObject && properties) {
     return (
-      <fieldset className="rounded-lg p-3"
+      <fieldset className="rounded-[3px] p-3"
         style={{ border: '1px solid var(--border-subtle)' }}>
         <legend className="text-xs font-semibold uppercase tracking-wider px-1"
           style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-ui)' }}>

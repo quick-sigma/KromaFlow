@@ -56,7 +56,12 @@ export default function ImageExplorer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80"
+      className="fixed inset-0 z-50 flex items-center justify-center"
+      style={{
+        backgroundColor: 'rgba(2, 7, 19, 0.92)',
+        backdropFilter: 'blur(14px)',
+        backgroundImage: 'radial-gradient(70% 65% at 50% 45%, rgba(11, 29, 69, 0.55) 0%, transparent 70%)',
+      }}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -100,7 +105,11 @@ export default function ImageExplorer({
         <img
           src={current.src}
           alt={current.name}
-          className="max-w-full max-h-[85vh] object-contain rounded-lg select-none"
+          className="max-w-full max-h-[85vh] object-contain rounded-[2px] select-none"
+          style={{
+            border: '1px solid var(--line-strong)',
+            boxShadow: '0 40px 120px -40px rgba(0, 0, 0, 0.95), 0 0 80px -40px rgba(126, 227, 255, 0.45)',
+          }}
           draggable={false}
         />
       </div>
@@ -123,13 +132,21 @@ export default function ImageExplorer({
 
       {/* ── Caption ──────────────────────────────────────────────── */}
       <div
-        className="absolute bottom-6 left-1/2 -translate-x-1/2
-                   text-white/80 text-sm bg-black/60 px-4 py-1.5 rounded-full
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-[2px]
                    select-none pointer-events-none whitespace-nowrap"
+        style={{
+          color: 'var(--ice)',
+          fontFamily: 'var(--font-ui)',
+          fontSize: '9.5px',
+          letterSpacing: '0.14em',
+          textTransform: 'uppercase',
+          backgroundColor: 'rgba(4, 11, 29, 0.82)',
+          border: '1px solid var(--line-strong)',
+        }}
       >
         {current.name}
         {hasMultiple && (
-          <span className="ml-2 text-white/50">
+          <span className="ml-2" style={{ color: 'var(--faint)' }}>
             {currentIndex + 1}/{images.length}
           </span>
         )}

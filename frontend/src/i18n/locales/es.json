@@ -2,7 +2,9 @@
   "fileInput": {
     "loadImages": "Cargar Archivos",
     "loadOrDrag": "Carga o arrastra imágenes",
-    "supportedFormats": "PNG, JPEG, GIF, WebP, AVIF, BMP, TIFF, SVG"
+    "supportedFormats": "PNG, JPEG, GIF, WebP, AVIF, BMP, TIFF, SVG",
+    "eyebrow": "FIG. 00 — La materia prima",
+    "dropHint": "Suelta para abrir el archivo"
   },
   "miniatureOptions": {
     "remove": "Eliminar",
@@ -24,7 +26,8 @@
     "processed": "Procesadas",
     "noImages": "No hay imágenes cargadas",
     "clearToProcess": "Borrar todas las imágenes por procesar",
-    "clearProcessed": "Borrar todas las imágenes procesadas"
+    "clearProcessed": "Borrar todas las imágenes procesadas",
+    "emptyEyebrow": "El archivo está vacío"
   },
   "pipelineEditor": {
     "header": "Editor de Pipeline",
@@ -39,7 +42,9 @@
     "missingOutputTooltip": "Tu pipeline necesita un paso de salida — añádelo para poder procesar imágenes",
     "saveDialogTitle": "Guardar Pipeline",
     "saveDialogNameLabel": "Nombre del pipeline",
-    "saveDialogPlaceholder": "Introduce el nombre del pipeline…"
+    "saveDialogPlaceholder": "Introduce el nombre del pipeline…",
+    "eyebrow": "FIG. 01 — El rito",
+    "emptyEyebrow": "Sin sellos todavía"
   },
   "stepSearch": {
     "placeholder": "Buscar pasos…",
@@ -127,6 +132,13 @@
     "failed": "Falló",
     "enqueuing": "Encolando…",
     "globalProgress": "Cola de Procesamiento",
-    "pipelineDisabledTooltip": "La edición del pipeline está desactivada mientras se procesan imágenes"
+    "pipelineDisabledTooltip": "La edición del pipeline está desactivada mientras se procesan imágenes",
+    "working": "Trabajando la materia…"
+  },
+  "chrome": {
+    "topbarLeft": "Archivo abierto — Vol. I",
+    "topbarCenter": "KromaFlow · Motor de pipelines · Pyramidbuilder",
+    "topbarRight": "Local · sin nube",
+    "brandEyebrow": "Pyramidbuilder · Archivo de imágenes"
   }
 }

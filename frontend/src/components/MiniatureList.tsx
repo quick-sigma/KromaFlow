@@ -28,12 +28,7 @@ function FileRow({
   actions: React.ReactNode
 }) {
   return (
-    <div
-      className="flex items-center justify-between p-3 mb-2 rounded-lg transition-colors"
-      style={{
-        backgroundColor: 'var(--bg-card)',
-      }}
-    >
+    <div className="flex items-center justify-between p-3 mb-2 rounded-[3px] pb-row">
       {/* Left: thumbnail + meta */}
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <img
@@ -97,20 +92,42 @@ function QueueSection({
       <div
         className="flex items-center justify-between mb-4"
       >
-        <h2
-          className="uppercase"
-          style={{
-            color: 'var(--text-muted)',
-            fontFamily: 'var(--font-heading)',
-            fontSize: '0.9rem',
-            letterSpacing: '0.06em',
-          }}
-        >
-          {title}
-          <span className="ml-2" style={{ color: 'var(--text-muted)', fontWeight: 400 }}>
+        <div className="flex items-baseline gap-2.5">
+          <span
+            aria-hidden="true"
+            style={{
+              color: 'var(--cyan)',
+              fontFamily: 'var(--font-ui)',
+              fontSize: '9px',
+            }}
+          >
+            ◇
+          </span>
+          <h2
+            className="pb-glitch"
+            style={{
+              color: 'var(--ice)',
+              fontFamily: 'var(--font-heading)',
+              fontSize: '1.55rem',
+              fontWeight: 500,
+              lineHeight: 1,
+              letterSpacing: '-0.01em',
+            }}
+          >
+            {title}
+          </h2>
+          <span
+            style={{
+              color: 'var(--faint)',
+              fontFamily: 'var(--font-ui)',
+              fontSize: '0.68rem',
+              fontWeight: 500,
+              letterSpacing: '0.1em',
+            }}
+          >
             ({count})
           </span>
-        </h2>
+        </div>
 
         <div className="flex items-center gap-2">
           {headerActions}
@@ -127,7 +144,7 @@ function QueueSection({
                 style={{ color: 'var(--text-muted)' }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.color = 'var(--brand-accent)'
-                  e.currentTarget.style.backgroundColor = 'rgba(242,95,92,0.1)'
+                  e.currentTarget.style.backgroundColor = 'rgba(255, 107, 166, 0.12)'
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.color = 'var(--text-muted)'
@@ -143,13 +160,7 @@ function QueueSection({
       </div>
 
       {/* ── Queue container ───────────────────────────────────────── */}
-      <div
-        className="rounded-xl p-4"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          border: '1px solid var(--border-subtle)',
-        }}
-      >
+      <div className="rounded-[3px] p-4 pb-panel">
         {children}
       </div>
     </section>
@@ -198,9 +209,21 @@ export default function MiniatureList() {
 
   if (!hasImages) {
     return (
-      <p className="text-center text-lg" style={{ color: 'var(--text-muted)' }}>
-        {t('miniatureList.noImages')}
-      </p>
+      <div className="text-center py-6">
+        <p className="pb-eyebrow mb-2" style={{ color: 'var(--faint)' }}>
+          {t('miniatureList.emptyEyebrow')}
+        </p>
+        <p
+          style={{
+            color: 'var(--mist)',
+            fontFamily: 'var(--font-heading)',
+            fontSize: '1.6rem',
+            fontStyle: 'italic',
+          }}
+        >
+          {t('miniatureList.noImages')}
+        </p>
+      </div>
     )
   }
 
@@ -292,14 +315,17 @@ export default function MiniatureList() {
               <button
                 onClick={enqueueAllImages}
                 disabled={isQueueing || !connected}
-                className="px-4 py-2 text-white rounded-md transition-all duration-200 cursor-pointer
+                className="px-5 py-2 text-[var(--ice)] rounded-[3px] transition-all duration-200 cursor-pointer
                            disabled:opacity-40 disabled:cursor-not-allowed"
                 style={{
                   backgroundColor: 'var(--brand-primary)',
-                  borderRadius: '6px',
+                  border: '1px solid rgba(126, 227, 255, 0.28)',
+                  borderRadius: '3px',
                   fontFamily: 'var(--font-ui)',
-                  fontWeight: 700,
-                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  fontSize: '0.68rem',
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
                 }}
                 onMouseEnter={(e) => {
                   if (!isQueueing && connected) {
@@ -332,9 +358,9 @@ export default function MiniatureList() {
                         statusBadge={
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs"
                             style={{
-                              backgroundColor: 'rgba(234,179,8,0.15)',
-                              color: '#eab308',
-                              border: '1px solid rgba(234,179,8,0.3)',
+                              backgroundColor: 'rgba(244,166,58,0.14)',
+                              color: 'var(--amber-soft)',
+                              border: '1px solid rgba(244,166,58,0.32)',
                             }}
                           >
                             <span className="w-1.5 h-1.5 bg-yellow-400 rounded-full animate-pulse" />
@@ -345,10 +371,10 @@ export default function MiniatureList() {
                           <button
                             type="button"
                             onClick={() => removeImage(entry.id)}
-                            className="p-2 rounded-lg transition-colors cursor-pointer"
+                            className="p-2 rounded-[3px] transition-colors cursor-pointer"
                             style={{ color: 'var(--brand-accent)' }}
                             onMouseEnter={(e) => {
-                              e.currentTarget.style.backgroundColor = 'rgba(242,95,92,0.1)'
+                              e.currentTarget.style.backgroundColor = 'rgba(255, 107, 166, 0.12)'
                             }}
                             onMouseLeave={(e) => {
                               e.currentTarget.style.backgroundColor = 'transparent'
@@ -366,16 +392,20 @@ export default function MiniatureList() {
                         fileSize={entry.size ? formatSize(entry.size) : undefined}
                         statusBadge={
                           <div className="flex items-center gap-2">
-                            <div className="w-16 bg-gray-700 rounded-full h-1.5 overflow-hidden">
+                            <div className="w-20 rounded-full h-1.5 overflow-hidden" style={{ backgroundColor: 'rgba(126,227,255,0.12)', border: '1px solid var(--line)' }}>
                               <div
                                 className="h-full rounded-full transition-all duration-300 ease-out"
                                 style={{
                                   width: `${Math.max(0, Math.min(100, progress))}%`,
-                                  background: 'linear-gradient(90deg, var(--brand-primary), var(--brand-accent))',
+                                  background: 'linear-gradient(90deg, var(--cyan), var(--brand-accent))',
+                                  boxShadow: '0 0 8px rgba(126,227,255,0.55)',
                                 }}
                               />
                             </div>
-                            <span className="text-xs" style={{ color: 'var(--brand-primary)' }}>
+                            <span
+                              className="text-xs"
+                              style={{ color: 'var(--cyan)', fontFamily: 'var(--font-ui)', fontSize: '0.62rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}
+                            >
                               {t('queue.processing')} {progress}%
                             </span>
                           </div>
@@ -415,14 +445,17 @@ export default function MiniatureList() {
               <button
                 onClick={handleDownloadAll}
                 disabled={isDownloading}
-                className="px-4 py-2 text-white rounded-md transition-all duration-200 cursor-pointer
+                className="px-5 py-2 text-[var(--ice)] rounded-[3px] transition-all duration-200 cursor-pointer
                            disabled:opacity-40 disabled:cursor-not-allowed"
                 style={{
                   backgroundColor: 'var(--brand-primary)',
-                  borderRadius: '6px',
+                  border: '1px solid rgba(126, 227, 255, 0.28)',
+                  borderRadius: '3px',
                   fontFamily: 'var(--font-ui)',
-                  fontWeight: 700,
-                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  fontSize: '0.68rem',
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
                 }}
                 onMouseEnter={(e) => {
                   if (!isDownloading) {
@@ -521,10 +554,7 @@ function ProcessedImageCard({
   }, [])
 
   return (
-    <div
-      className="flex items-center justify-between p-3 mb-2 rounded-lg transition-colors"
-      style={{ backgroundColor: 'var(--bg-card)' }}
-    >
+    <div className="pb-row flex items-center justify-between p-3 mb-2 rounded-[3px]">
       {/* Left: thumbnail + meta */}
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <Miniature
@@ -564,10 +594,10 @@ function ProcessedImageCard({
         <button
           type="button"
           onClick={onRemove}
-          className="p-2 rounded-lg transition-colors cursor-pointer"
+          className="p-2 rounded-[3px] transition-colors cursor-pointer"
           style={{ color: 'var(--brand-accent)' }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = 'rgba(242,95,92,0.1)'
+            e.currentTarget.style.backgroundColor = 'rgba(255, 107, 166, 0.12)'
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.backgroundColor = 'transparent'
@@ -579,12 +609,15 @@ function ProcessedImageCard({
         <button
           type="button"
           onClick={handleDownload}
-          className="px-3 py-1.5 text-white rounded-md transition-all duration-200 cursor-pointer"
+          className="px-3 py-1.5 text-[var(--ice)] rounded-[3px] transition-all duration-200 cursor-pointer"
           style={{
             backgroundColor: 'var(--brand-primary)',
+            border: '1px solid rgba(126, 227, 255, 0.28)',
             fontFamily: 'var(--font-ui)',
-            fontWeight: 700,
-            fontSize: '0.8rem',
+            fontWeight: 600,
+            fontSize: '0.68rem',
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.filter = 'brightness(1.15)'

@@ -2,6 +2,26 @@
 
 All notable changes to KromaFlow are documented here.
 
+## [0.4.0] — 2026-12-24
+
+Pyramidbuilder visual identity + processing particle field.
+
+### Added
+
+- **Pyramidbuilder design system:** abyss-blue/deep-indigo surfaces, ice/mist ink, cyan and pink-glitch accents, amber warnings, 2–3px archival corners, grain overlay, corner ticks (`+`), editorial micro-labels and engraved grid workspace.
+- **Self-hosted typography:** Cormorant Garamond (display), Instrument Sans (body) and JetBrains Mono (UI/labels) via `@fontsource-variable` (no Google Fonts dependency).
+- **New geometric brand mark** (`BrandMark`) — pyramid, axis and cyan/pink flow seal — plus matching `favicon.svg`; removed the old purple raster logos from the navbar.
+- **`ParticleField` canvas:** subtle constellation/stardust ambient in idle; while jobs are enqueued/processing it raises energy and draws cyan/pink data streams with trails. Respects `prefers-reduced-motion` and pauses when the tab is hidden; disabled in jsdom tests.
+- **Processing dock:** gradient cyan→pink progress bar with animated glow, moving spark particles, scan-line overlay, rotating sigil and localized "Shaping the matter…" label. The dock, scan-lines and active particle mode now only appear while jobs are active.
+- Localized decorative chrome strings in English and Spanish (`chrome.*`, eyebrows, drop hint, working label).
+- Tests for `ParticleField` (2 new tests; frontend total 185).
+
+### Changed
+
+- Restyled navbar/topline, dropzone, pipeline editor & flow nodes, image rows, dialogs, step search, settings, save dialog and image explorer around the new tokens and typography.
+- Fixed fixed-dialog positioning: removed `backdrop-filter`/stacking-context from the sidebar so `StepSearch`, `StepConfigDialog` and `SavePipelineDialog` cover the full viewport instead of being trapped in the 320px column.
+- Frontend package version bumped to `0.4.0`; README/README-es badges, screenshots and status updated.
+
 ## [0.3.0] — 2026-12-24
 
 MCP layer, OpenCode integration and start/stop skill.

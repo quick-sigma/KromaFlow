@@ -78,8 +78,8 @@ export default function PipelineFlowGraph({
               }}
               whileDrag={{
                 scale: 1.02,
-                boxShadow: '0 8px 30px rgba(102, 44, 145, 0.35)',
-                borderRadius: '10px',
+                boxShadow: '0 8px 30px rgba(126, 227, 255, 0.24)',
+                borderRadius: '3px',
                 zIndex: 50,
               }}
             >
@@ -97,8 +97,26 @@ export default function PipelineFlowGraph({
 
               {/* ── Connector line (between nodes) ─────────────── */}
               {!isLast && (
-                <div className="flex justify-center py-2">
-                  <div className="w-0.5 h-8 bg-gradient-to-b from-[var(--brand-primary)]/40 to-[var(--brand-primary)]/10 rounded-full" />
+                <div className="flex flex-col items-center py-1">
+                  <div
+                    className="w-px h-7"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, rgba(126, 227, 255, 0.65), rgba(255, 107, 166, 0.24))',
+                    }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      color: 'var(--faint)',
+                      fontFamily: 'var(--font-ui)',
+                      fontSize: '8px',
+                      lineHeight: 1,
+                      marginTop: '2px',
+                    }}
+                  >
+                    ◇
+                  </span>
                 </div>
               )}
             </Reorder.Item>
@@ -133,10 +151,10 @@ function FlowNode({
   const { t } = useTranslation()
 
   const iconBg = isFormatter
-    ? 'bg-[var(--brand-primary)]/20 text-[var(--text-muted)]'
+    ? 'bg-[rgba(126,227,255,0.12)] text-[var(--cyan)]'
     : isDistribution
-      ? 'bg-emerald-500/20 text-emerald-400'
-      : 'bg-[var(--brand-primary)]/20 text-[var(--brand-primary)]'
+      ? 'bg-[rgba(244,166,58,0.16)] text-[var(--amber-soft)]'
+      : 'bg-[rgba(31,111,162,0.28)] text-[var(--cyan)]'
 
   const stepLabel = isFormatter
     ? 'Output'
@@ -155,15 +173,14 @@ function FlowNode({
     <div
       data-active={isActive ? 'true' : 'false'}
       className={`
-        group relative
-        bg-[var(--bg-card)] backdrop-blur-sm rounded-[10px]
+        group relative pb-row rounded-[3px]
         px-4 py-3 mx-2
         flex items-start gap-3
         ${canDrag ? 'cursor-grab active:cursor-grabbing' : ''}
         ${
           isActive
-            ? 'shadow-[0_0_15px_rgba(102,44,145,0.3)]'
-            : 'hover:shadow-[0_0_10px_rgba(102,44,145,0.15)]'
+            ? 'shadow-[0_0_18px_rgba(126,227,255,0.16)]'
+            : 'hover:shadow-[0_0_12px_rgba(126,227,255,0.12)]'
         }
         transition-shadow duration-300
       `}
@@ -180,9 +197,10 @@ function FlowNode({
       {/* ── Active indicator bar ──────────────────────────────── */}
       {isActive && (
         <div
-          className="absolute left-0 top-2 bottom-2 w-1 rounded-full"
+          className="absolute left-0 top-2 bottom-2 w-[2px]"
           style={{
-            backgroundColor: 'var(--brand-primary)',
+            background: 'linear-gradient(180deg, var(--cyan), var(--pink))',
+            boxShadow: '0 0 12px rgba(126, 227, 255, 0.55)',
           }}
         />
       )}
@@ -194,7 +212,7 @@ function FlowNode({
           <div className="flex items-center gap-2 min-w-0">
             {/* Icon */}
             <div
-              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${iconBg}`}
+              className={`w-7 h-7 rounded-[3px] flex items-center justify-center shrink-0 ${iconBg}`}
             >
               {isFormatter ? (
                 <FiFileText className="w-3.5 h-3.5" />
@@ -205,13 +223,15 @@ function FlowNode({
               )}
             </div>
 
-            {/* Name — Varela heading */}
+            {/* Name — Cormorant Garamond */}
             <span
               className="truncate"
               style={{
-                color: 'var(--text-main)',
+                color: 'var(--ice)',
                 fontFamily: 'var(--font-heading)',
-                fontSize: '0.95rem',
+                fontSize: '1.08rem',
+                fontWeight: 500,
+                lineHeight: 1.15,
               }}
             >
               {step.name}
@@ -220,18 +240,20 @@ function FlowNode({
 
           {/* Badge */}
           <span
-            className={`shrink-0 px-2 py-0.5 rounded-full ${
+            className={`shrink-0 px-1.5 py-0.5 rounded-[2px] ${
               isFormatter
-                ? 'bg-transparent border text-[var(--text-muted)]'
+                ? 'bg-transparent border text-[var(--mist)]'
                 : isDistribution
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                  : 'text-white bg-[var(--brand-primary)]'
+                  ? 'bg-[rgba(244,166,58,0.14)] text-[var(--amber-soft)] border border-[rgba(244,166,58,0.32)]'
+                  : 'text-[var(--ice)] bg-[var(--brand-primary)]'
             }`}
             style={{
-              borderColor: isFormatter ? 'var(--text-muted)' : undefined,
+              borderColor: isFormatter ? 'var(--line-strong)' : undefined,
               fontFamily: 'var(--font-ui)',
-              fontSize: '0.75rem',
-              fontWeight: 700,
+              fontSize: '0.58rem',
+              fontWeight: 600,
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
             }}
           >
             {stepLabel}
@@ -242,10 +264,10 @@ function FlowNode({
         <p
           className="line-clamp-2 mb-1.5"
           style={{
-            color: 'var(--text-muted)',
+            color: 'var(--mist)',
             fontFamily: 'var(--font-body)',
-            fontSize: '0.85rem',
-            lineHeight: 1.4,
+            fontSize: '0.83rem',
+            lineHeight: 1.45,
           }}
         >
           {step.description}
@@ -258,7 +280,7 @@ function FlowNode({
             <button
               type="button"
               onClick={onConfigure}
-              className="p-1.5 rounded-lg transition-colors cursor-pointer hover:text-[var(--text-muted)]"
+              className="p-1.5 rounded-[3px] transition-colors cursor-pointer hover:text-[var(--text-muted)]"
               style={{ color: 'var(--text-muted)' }}
               aria-label={t('stepConfig.configure', { name: step.name })}
             >
@@ -266,7 +288,7 @@ function FlowNode({
             </button>
           ) : (
             <span
-              className="p-1.5 rounded-lg cursor-not-allowed opacity-40"
+              className="p-1.5 rounded-[3px] cursor-not-allowed opacity-40"
               style={{ color: 'var(--text-muted)' }}
               aria-label={`${step.name} has no configuration options`}
             >
@@ -278,7 +300,7 @@ function FlowNode({
           <button
             type="button"
             onClick={onDelete}
-            className="p-1.5 rounded-lg transition-colors cursor-pointer hover:text-[var(--brand-accent)] hover:bg-[var(--brand-accent)]/10"
+            className="p-1.5 rounded-[3px] transition-colors cursor-pointer hover:text-[var(--brand-accent)] hover:bg-[var(--brand-accent)]/10"
             style={{ color: 'var(--text-muted)' }}
             aria-label={`${t('miniatureOptions.remove')} ${step.name}`}
           >

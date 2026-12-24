@@ -52,9 +52,7 @@ export default function MiniatureImageWithOptions({
 
   if (queueStatus === 'completed') {
     return (
-      <div className="flex items-center justify-between p-3 mb-2 rounded-lg"
-        style={{ backgroundColor: 'var(--bg-card)' }}
-      >
+      <div className="pb-row flex items-center justify-between p-3 mb-2 rounded-[3px]">
         {/* Left: thumbnail + meta */}
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <Miniature
@@ -98,10 +96,10 @@ export default function MiniatureImageWithOptions({
           <button
             type="button"
             onClick={onRemove}
-            className="p-2 rounded-lg transition-colors cursor-pointer"
+            className="p-2 rounded-[3px] transition-colors cursor-pointer"
             style={{ color: 'var(--brand-accent)' }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(242,95,92,0.1)'
+              e.currentTarget.style.backgroundColor = 'rgba(255, 107, 166, 0.12)'
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = 'transparent'
@@ -114,14 +112,16 @@ export default function MiniatureImageWithOptions({
             type="button"
             disabled={!canProcess}
             onClick={onProcess}
-            className="px-3 py-1.5 text-white rounded-md transition-all duration-200 cursor-pointer
+            className="px-3 py-1.5 text-[var(--ice)] rounded-[3px] transition-all duration-200 cursor-pointer
                        disabled:opacity-40 disabled:cursor-not-allowed"
-
             style={{
               backgroundColor: 'var(--brand-primary)',
+              border: '1px solid rgba(126, 227, 255, 0.28)',
               fontFamily: 'var(--font-ui)',
-              fontWeight: 700,
-              fontSize: '0.8rem',
+              fontWeight: 600,
+              fontSize: '0.68rem',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
             }}
             onMouseEnter={(e) => {
               if (canProcess) e.currentTarget.style.filter = 'brightness(1.15)'
@@ -139,9 +139,7 @@ export default function MiniatureImageWithOptions({
 
   if (queueStatus === 'failed') {
     return (
-      <div className="flex items-center justify-between p-3 mb-2 rounded-lg"
-        style={{ backgroundColor: 'var(--bg-card)' }}
-      >
+      <div className="pb-row flex items-center justify-between p-3 mb-2 rounded-[3px]">
         {/* Left: thumbnail + meta */}
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <Miniature
@@ -184,10 +182,10 @@ export default function MiniatureImageWithOptions({
           <button
             type="button"
             onClick={onRemove}
-            className="p-2 rounded-lg transition-colors cursor-pointer"
+            className="p-2 rounded-[3px] transition-colors cursor-pointer"
             style={{ color: 'var(--brand-accent)' }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(242,95,92,0.1)'
+              e.currentTarget.style.backgroundColor = 'rgba(255, 107, 166, 0.12)'
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = 'transparent'
@@ -200,13 +198,16 @@ export default function MiniatureImageWithOptions({
             type="button"
             disabled={!canProcess}
             onClick={onProcess}
-            className="px-3 py-1.5 text-white rounded-md transition-all duration-200 cursor-pointer
+            className="px-3 py-1.5 text-[var(--ice)] rounded-[3px] transition-all duration-200 cursor-pointer
                        disabled:opacity-40 disabled:cursor-not-allowed"
             style={{
               backgroundColor: 'var(--brand-primary)',
+              border: '1px solid rgba(126, 227, 255, 0.28)',
               fontFamily: 'var(--font-ui)',
-              fontWeight: 700,
-              fontSize: '0.8rem',
+              fontWeight: 600,
+              fontSize: '0.68rem',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
             }}
             onMouseEnter={(e) => {
               if (canProcess) e.currentTarget.style.filter = 'brightness(1.15)'
@@ -224,9 +225,7 @@ export default function MiniatureImageWithOptions({
 
   // ── Default: idle state with Remove + Process buttons ──────────────
   return (
-    <div className="flex items-center justify-between p-3 mb-2 rounded-lg"
-      style={{ backgroundColor: 'var(--bg-card)' }}
-    >
+    <div className="pb-row flex items-center justify-between p-3 mb-2 rounded-[3px]">
       {/* Left: thumbnail + meta */}
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <Miniature
@@ -264,10 +263,10 @@ export default function MiniatureImageWithOptions({
         <button
           type="button"
           onClick={onRemove}
-          className="p-2 rounded-lg transition-colors cursor-pointer"
+          className="p-2 rounded-[3px] transition-colors cursor-pointer"
           style={{ color: 'var(--brand-accent)' }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = 'rgba(242,95,92,0.1)'
+            e.currentTarget.style.backgroundColor = 'rgba(255, 107, 166, 0.12)'
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.backgroundColor = 'transparent'
@@ -281,13 +280,16 @@ export default function MiniatureImageWithOptions({
             type="button"
             disabled={!canProcess}
             onClick={onProcess}
-            className="px-3 py-1.5 text-white rounded-md transition-all duration-200 cursor-pointer
+            className="px-3 py-1.5 text-[var(--ice)] rounded-[3px] transition-all duration-200 cursor-pointer
                        disabled:opacity-40 disabled:cursor-not-allowed"
             style={{
               backgroundColor: 'var(--brand-primary)',
+              border: '1px solid rgba(126, 227, 255, 0.28)',
               fontFamily: 'var(--font-ui)',
-              fontWeight: 700,
-              fontSize: '0.8rem',
+              fontWeight: 600,
+              fontSize: '0.68rem',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
             }}
             onMouseEnter={(e) => {
               if (canProcess) e.currentTarget.style.filter = 'brightness(1.15)'
@@ -302,7 +304,7 @@ export default function MiniatureImageWithOptions({
             <div
               role="tooltip"
               className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2
-                         px-3 py-1.5 text-white text-xs rounded-lg
+                         px-3 py-1.5 text-white text-xs rounded-[3px]
                          shadow-lg whitespace-nowrap opacity-0 group-hover/tooltip:opacity-100
                          transition-opacity pointer-events-none z-50"
               style={{ backgroundColor: 'var(--bg-main)' }}

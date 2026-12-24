@@ -5,11 +5,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Theme-Cyber--Amethyst-662c91?style=for-the-badge" alt="Theme" />
+  <img src="https://img.shields.io/badge/Theme-Abyss%20%7C%20Cyan%20%7C%20Pink-040b1d?style=for-the-badge&labelColor=7ee3ff" alt="Theme" />
   <img src="https://img.shields.io/badge/Focus-Batch--Processing-f25f5c?style=for-the-badge" alt="Batch" />
   <img src="https://img.shields.io/badge/Editor-Node--Based-7261a3?style=for-the-badge" alt="Nodes" />
-  <img src="https://img.shields.io/badge/Stack-Python%20%7C%20React-41b883?style=for-the-badge" alt="Stack" />
-  <img src="https://img.shields.io/badge/AI-Real--ESRGAN%20%7C%20BRIA-ff6b6b?style=for-the-badge" alt="AI" />
+  <img src="https://img.shields.io/badge/Stack-Python%20%7C%20React-7ee3ff?style=for-the-badge&labelColor=040b1d" alt="Stack" />
+  <img src="https://img.shields.io/badge/AI-Real--ESRGAN%20%7C%20BRIA-ff6ba6?style=for-the-badge&labelColor=040b1d" alt="AI" />
 </p>
 
 <p align="center">
@@ -24,21 +24,24 @@ KromaFlow is back under active maintenance. The December 2026 update refreshes t
 
 - **Frontend:** React 19.3, Vite 8.4, TypeScript 7.1, Tailwind CSS 4.3, Framer Motion 15, i18next 27, Zustand 5.1, Vitest 5.1. `jsdom` is pinned to 30.1.x while Vitest 5.1 resolves its jsdom 31 Blob compatibility issue.
 - **Backend:** FastAPI 0.168, Uvicorn 0.58, Pillow 13 (native AVIF), OpenCV 5.1, ONNX Runtime 1.32, `remove-ai-watermarks` 0.94.5, PyTorch 2.16, Transformers 4.57 (kept on 4.x for `AutoModelForImageSegmentation`), NumPy 2.5.
-- **Quality:** **328 backend tests (including 13 MCP tests) + 183 frontend tests** passing; frontend lint and production build clean; AVIF, favicon and watermark steps working again.
+- **Quality:** **328 backend tests (including 13 MCP tests) + 185 frontend tests** passing; frontend lint and production build clean; AVIF, favicon and watermark steps working again.
 - **Docs & licensing:** added the missing MIT `LICENSE`, fresh screenshots, `requirements-dev.txt`, `docs/MCP.md` and `CHANGELOG.md`.
 - **MCP layer + OpenCode (v0.3.0):** Streamable HTTP MCP server at `http://127.0.0.1:55558/mcp` with 22 tools + 6 resources, `scripts/start_system.py`, `scripts/install_opencode.py` and the `iniciar-kromaflow` skill.
+- **Pyramidbuilder visual identity (v0.4.0):** abyss-blue/ice/cyan/pink palette, self-hosted Cormorant Garamond + Instrument Sans + JetBrains Mono, new geometric brand mark & favicon, archival frame/corner ticks/grain, and an interactive particle field that turns into cyan/pink data streams while the queue is processing.
 
 Next maintenance steps: CI workflow, additional end-to-end tests and a migration plan for Transformers 5.
 
 ## 📸 Screenshots
 
-| Workspace: pipeline + batch queue | Step configuration |
+| Workspace: pipeline + batch results | Processing: particle streams + progress dock |
 |---|---|
-| ![KromaFlow workspace](docs/screenshots/en/workspace.webp) | ![Resize step configuration](docs/screenshots/en/resize-config.webp) |
+| ![KromaFlow workspace](docs/screenshots/en/workspace.webp) | ![KromaFlow processing with particle streams](docs/screenshots/en/processing.webp) |
 
-| Step library | Processed image explorer |
+| Step configuration | Step library |
 |---|---|
-| ![Pipeline step library](docs/screenshots/en/step-library.webp) | ![Processed image explorer](docs/screenshots/es/image-explorer.webp) |
+| ![Resize step configuration](docs/screenshots/en/resize-config.webp) | ![Pipeline step library](docs/screenshots/en/step-library.webp) |
+
+![Processed image explorer](docs/screenshots/es/image-explorer.webp)
 
 ---
 
