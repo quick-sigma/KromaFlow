@@ -20,10 +20,10 @@ import zipfile
 from typing import Literal
 
 from PIL import Image as PILImage
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, field_validator
 
 from base import DistributionNode
-from frontend_types import slider_field, dropdown_field
+from frontend_types import number_list_field, slider_field, dropdown_field
 from step import Step, StepVariant, register
 
 # ── Naming convention type ────────────────────────────────────────────────────
@@ -81,11 +81,22 @@ class SRCSetDistributionConfig(BaseModel):
         ``"label"`` uses the breakpoint name.
     """
 
-    sizes: list[int] = Field(
+    sizes: list[int] = number_list_field(
         default=DEFAULT_SRCSET_WIDTHS,
+        suggested=sorted(SRCSET_WIDTH_LABELS),
+        min_value=16,
+        max_value=8192,
         title="Image Widths",
         description="Select the image widths to generate.  Each produces a separate file.",
     )
+
+    @field_validator("sizes")
+    @classmethod
+    def sizes_valid(cls, v: list[int]) -> list[int]:
+        cleaned = sorted({int(x) for x in v if 16 <= int(x) <= 8192})
+        if not cleaned:
+            raise ValueError("Select at least one valid width (16–8192 px)")
+        return cleaned
 
     quality: int = slider_field(
         default=85,

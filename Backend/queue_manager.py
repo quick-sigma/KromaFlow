@@ -15,12 +15,12 @@ import logging
 import uuid
 from datetime import datetime, timezone
 from enum import Enum
-from io import BytesIO
 from pathlib import Path
 from typing import Any
 
 from fastapi import WebSocket
-from PIL import Image
+
+from image_io import open_image_auto_oriented
 
 logger = logging.getLogger(__name__)
 
@@ -338,8 +338,7 @@ class QueueManager:
             await self._broadcast_job_update(job)
 
             # ── Open image ────────────────────────────────────────────────
-            pil_image = Image.open(BytesIO(job.image_data))
-            pil_image.load()
+            pil_image = open_image_auto_oriented(job.image_data)
 
             job.progress = 25
             await self._broadcast_job_update(job)

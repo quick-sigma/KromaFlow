@@ -2,7 +2,7 @@
   "fileInput": {
     "loadImages": "Cargar Archivos",
     "loadOrDrag": "Carga o arrastra imágenes",
-    "supportedFormats": "PNG, JPEG, GIF, WebP, AVIF, BMP, TIFF, SVG",
+    "supportedFormats": "PNG, JPEG, GIF, WebP, AVIF, BMP, TIFF",
     "eyebrow": "FIG. 00 — La materia prima",
     "dropHint": "Suelta para abrir el archivo"
   },
@@ -70,10 +70,6 @@
         "scale": {
           "title": "Escala",
           "description": "Factor de ampliación (2×, 3× o 4×). El modelo amplía 4× de forma nativa; valores menores aplican un reajuste posterior."
-        },
-        "denoise_enabled": {
-          "title": "Reducción de Ruido",
-          "description": "Aplica reducción de ruido para disminuir artefactos de compresión. Puede suavizar detalles finos."
         }
       },
       "png_fmt": {
@@ -105,8 +101,110 @@
           "title": "Modo de Redimensión",
           "description": "'Ajustar' — redimensiona para que quepa dentro de las dimensiones objetivo, preservando la relación de aspecto. 'Cubrir' — redimensiona para cubrir las dimensiones objetivo, recortando si es necesario. 'Estirar' — redimensiona exactamente a las dimensiones objetivo, ignorando la relación de aspecto."
         }
+      },
+      "adjust": {
+        "alpha_threshold": {
+          "title": "Umbral de alfa",
+          "description": "Valor de alfa (0–255) por debajo del cual un píxel se considera transparente. 0 = recorta solo píxeles totalmente transparentes."
+        },
+        "padding": {
+          "title": "Relleno",
+          "description": "Píxeles extra alrededor del contenido visible (0 = recorte ajustado; 4–8 recomendado)."
+        },
+        "preserve_square": {
+          "title": "Mantener cuadrado",
+          "description": "Extiende el recorte a un cuadrado (1:1). Útil para avatares o iconos."
+        }
+      },
+      "avif_fmt": {
+        "quality": {
+          "title": "Calidad",
+          "description": "Calidad de compresión (0 = mínima, 100 = máxima)."
+        }
+      },
+      "srcset_dist": {
+        "sizes": {
+          "title": "Anchos de imagen",
+          "description": "Selecciona los anchos a generar; cada uno produce un archivo distinto."
+        },
+        "quality": {
+          "title": "Calidad",
+          "description": "Calidad de compresión para las imágenes generadas (0 = mínima, 100 = máxima)."
+        },
+        "naming_convention": {
+          "title": "Nomenclatura",
+          "description": "\"width\" → image-400w.png, image-800w.png…; \"label\" → image-mobile.png, image-desktop.png…"
+        }
+      },
+      "favicon_dist": {
+        "sizes": {
+          "title": "Tamaños de icono",
+          "description": "Selecciona los tamaños (en píxeles) a generar; cada uno produce un cuadrado."
+        },
+        "naming_convention": {
+          "title": "Nomenclatura",
+          "description": "\"size\" → favicon-32x32.png, favicon-256x256.png…; \"label\" → apple-touch-icon.png, icon-192.png…"
+        }
+      },
+      "rotate_flip": {
+        "angle": {
+          "title": "Rotación (horario)",
+          "description": "Rota la imagen en sentido horario 90°, 180° o 270°."
+        },
+        "flip_horizontal": {
+          "title": "Voltear horizontalmente",
+          "description": "Refleja la imagen de izquierda a derecha."
+        },
+        "flip_vertical": {
+          "title": "Voltear verticalmente",
+          "description": "Refleja la imagen de arriba abajo."
+        }
+      },
+      "crop": {
+        "aspect": {
+          "title": "Relación de aspecto",
+          "description": "Relación objetivo. «free» mantiene las proporciones originales y solo aplica la escala."
+        },
+        "anchor": {
+          "title": "Ancla",
+          "description": "Dónde colocar el recorte dentro de la imagen."
+        },
+        "scale": {
+          "title": "Escala del recorte (%)",
+          "description": "Porcentaje del recorte máximo permitido por la relación de aspecto (100 = completo, 50 = mitad)."
+        }
+      },
+      "color_adjust": {
+        "brightness": {
+          "title": "Brillo",
+          "description": "−100 oscurece hasta negro; +100 duplica el brillo (0 = sin cambios)."
+        },
+        "contrast": {
+          "title": "Contraste",
+          "description": "−100 aplana a gris medio; +100 duplica el contraste (0 = sin cambios)."
+        },
+        "saturation": {
+          "title": "Saturación",
+          "description": "−100 convierte a escala de grises; +100 duplica la saturación (0 = sin cambios)."
+        },
+        "sharpness": {
+          "title": "Nitidez",
+          "description": "−100 desenfoca; +100 aumenta la nitidez (0 = sin cambios)."
+        },
+        "grayscale": {
+          "title": "Escala de grises",
+          "description": "Convierte el resultado final a escala de grises (conserva la transparencia)."
+        }
+      },
+      "webp_fmt": {
+        "quality": {
+          "title": "Calidad",
+          "description": "Calidad de compresión (0 = archivo más pequeño, 100 = máxima)."
+        }
       }
-    }
+    },
+    "addSize": "Añadir",
+    "customSizePlaceholder": "Otro tamaño (px)"
   },
   "settingsDialog": {
     "title": "Configuración",
@@ -139,6 +237,8 @@
     "topbarLeft": "Archivo abierto — Vol. I",
     "topbarCenter": "KromaFlow · Motor de pipelines · Pyramidbuilder",
     "topbarRight": "Local · sin nube",
-    "brandEyebrow": "Pyramidbuilder · Archivo de imágenes"
+    "brandEyebrow": "Pyramidbuilder · Archivo de imágenes",
+    "loadingTitle": "Abriendo el archivo",
+    "loadingSubtitle": "Restaurando sesión…"
   }
 }

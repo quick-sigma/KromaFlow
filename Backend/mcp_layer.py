@@ -29,7 +29,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from starlette.datastructures import Headers, UploadFile
 
-IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".bmp", ".tif", ".tiff", ".svg"}
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".bmp", ".tif", ".tiff"}
 _CONTENT_TYPES = {
     ".png": "image/png",
     ".jpg": "image/jpeg",
@@ -40,7 +40,6 @@ _CONTENT_TYPES = {
     ".bmp": "image/bmp",
     ".tif": "image/tiff",
     ".tiff": "image/tiff",
-    ".svg": "image/svg+xml",
 }
 
 PIPELINE_EXAMPLES: dict[str, dict[str, Any]] = {
@@ -77,7 +76,7 @@ PIPELINE_EXAMPLES: dict[str, dict[str, Any]] = {
     "ai_upscale_avif": {
         "description": "Superresolución 2× con Real-ESRGAN (ONNX Runtime; descarga el modelo la primera vez) y salida AVIF.",
         "steps": [
-            {"step_id": "real_esrgan", "config": {"scale": 2, "denoise_enabled": False}},
+            {"step_id": "real_esrgan", "config": {"scale": 2}},
             {"step_id": "avif_fmt", "config": {"quality": 88}},
         ],
     },
@@ -86,6 +85,22 @@ PIPELINE_EXAMPLES: dict[str, dict[str, Any]] = {
         "steps": [
             {"step_id": "bg_removal", "config": {}},
             {"step_id": "png_fmt", "config": {"quality": 6}},
+        ],
+    },
+    "webp_edit_export": {
+        "description": "Rota/voltea, recorta a 16:9, ajusta color y exporta WebP calidad 85.",
+        "steps": [
+            {"step_id": "rotate_flip", "config": {"angle": 0, "flip_horizontal": False, "flip_vertical": False}},
+            {"step_id": "crop", "config": {"aspect": "16:9", "anchor": "center", "scale": 100}},
+            {"step_id": "color_adjust", "config": {"brightness": 0, "contrast": 10, "saturation": 10, "sharpness": 15, "grayscale": False}},
+            {"step_id": "webp_fmt", "config": {"quality": 85}},
+        ],
+    },
+    "square_avatar_webp": {
+        "description": "Recorte cuadrado centrado y salida WebP para avatares o miniaturas.",
+        "steps": [
+            {"step_id": "crop", "config": {"aspect": "1:1", "anchor": "center", "scale": 100}},
+            {"step_id": "webp_fmt", "config": {"quality": 90}},
         ],
     },
 }
@@ -598,8 +613,8 @@ def _guide_markdown() -> str:
         "examples": examples,
         "limits": [
             "Tamaño máximo de imagen de entrada: 50 MB (MAX_UPLOAD_BYTES).",
-            "Formatos de imagen de entrada: PNG, JPEG, WebP, AVIF, GIF, BMP, TIFF y SVG según Pillow; GIF/SVG pueden variar.",
-            "Formatos de salida: PNG, JPEG, AVIF (Pillow 13 nativo), ICO; distribuciones: srcset y favicons (ZIP).",
+            "Formatos de imagen de entrada: PNG, JPEG, WebP, AVIF, GIF, BMP y TIFF según Pillow; GIF puede variar.",
+            "Formatos de salida: PNG, JPEG, AVIF (Pillow 13 nativo), WebP e ICO; distribuciones: srcset y favicons (ZIP).",
             "Los pasos de IA (Real-ESRGAN, BRIA Background Removal, Watermark Remover) pueden descargar modelos y tardar la primera vez; requieren red/Hugging Face token y dependencias opcionales instaladas.",
             "El token de Hugging Face vive solo en memoria del backend y no se devuelve por MCP.",
         ],

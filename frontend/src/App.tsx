@@ -51,6 +51,7 @@ function useHydrationGate() {
 }
 
 function LoadingScreen() {
+  const { t } = useTranslation()
   return (
     <div
       className="min-h-screen flex flex-col items-center justify-center text-white relative overflow-hidden"
@@ -78,7 +79,7 @@ function LoadingScreen() {
           className="pb-eyebrow mb-2"
           style={{ color: 'var(--cyan)', letterSpacing: '0.2em' }}
         >
-          Abriendo el archivo
+          {t('chrome.loadingTitle')}
         </p>
         <p
           style={{
@@ -88,7 +89,7 @@ function LoadingScreen() {
             fontStyle: 'italic',
           }}
         >
-          Restoring session…
+          {t('chrome.loadingSubtitle')}
         </p>
       </div>
     </div>

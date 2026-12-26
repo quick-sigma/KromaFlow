@@ -11,7 +11,6 @@ const IMAGE_ACCEPT = [
   'image/avif',
   'image/bmp',
   'image/tiff',
-  'image/svg+xml',
 ].join(',')
 
 const IMAGE_MIME_TYPES = new Set(IMAGE_ACCEPT.split(','))

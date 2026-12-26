@@ -8,7 +8,6 @@ import logging
 import os
 import uuid
 from datetime import datetime, timezone
-from io import BytesIO
 from pathlib import Path
 
 from collections.abc import AsyncIterator
@@ -18,12 +17,12 @@ from typing import Any
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
-from PIL import Image
 
 # Import steps_config to trigger @register decorators so the step registry
 # is populated before any request reaches the /api/steps endpoint.
 import steps_config  # noqa: F401  # register side-effect
 import mcp_layer
+from image_io import open_image_auto_oriented
 from model_manager import ModelManager
 from settings import Settings
 from step import Pipeline, PipelineResult, get_registered_steps, _step_id_map
@@ -307,6 +306,7 @@ _CONTENT_TYPE_EXT: dict[str, str] = {
     "image/gif": ".gif",
     "image/bmp": ".bmp",
     "image/tiff": ".tiff",
+    "image/x-icon": ".ico",
     "application/zip": ".zip",
 }
 
@@ -511,8 +511,7 @@ async def process_image_endpoint(
                 detail=f"Image too large (max {MAX_UPLOAD_BYTES // (1024 * 1024)} MB)",
             )
 
-        pil_image = Image.open(BytesIO(contents))
-        pil_image.load()  # fully decode while we have the file handle
+        pil_image = open_image_auto_oriented(contents)
     except HTTPException:
         raise
     except Exception as exc:

@@ -17,7 +17,7 @@ from PIL import Image as PILImage
 from pydantic import BaseModel
 
 from base import Processor
-from frontend_types import dropdown_field, switch_field
+from frontend_types import dropdown_field
 from model_manager import ModelManager, ModelType
 from step import Step, StepVariant, register
 
@@ -36,9 +36,6 @@ class RealESRGANConfig(BaseModel):
         Desired upscaling factor (2, 3, or 4).  The model natively
         upscales 4×; lower values apply a post-resize to the requested
         size.
-    denoise_enabled : bool
-        Unused in this implementation — kept for forward compatibility
-        with future model versions that accept a denoise toggle.
     """
 
     scale: int = dropdown_field(
@@ -49,12 +46,7 @@ class RealESRGANConfig(BaseModel):
         "upscales 4x; lower values apply a post-resize.",
     )
 
-    denoise_enabled: bool = switch_field(
-        default=False,
-        title="Denoise",
-        description="Apply denoising to reduce noise and compression "
-        "artifacts. May soften fine details.",
-    )
+
 
 
 class RealESRGANProcessor(Processor):

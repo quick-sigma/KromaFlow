@@ -104,6 +104,17 @@ except ImportError as exc:
         "Adjust step not available: %s", exc
     )
 
+# Import editor steps (rotate/flip, crop, color) — pure Pillow, always available.
+for _editor_mod in ("rotate_flip_step", "crop_step", "color_step"):
+    try:
+        __import__(_editor_mod)
+    except ImportError as exc:
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "Editor step %s not available: %s", _editor_mod, exc
+        )
+
 # Import PNG, JPEG, ICO output formatters to trigger @register decorator.
 # Available unconditionally (pure Pillow dependency).
 try:

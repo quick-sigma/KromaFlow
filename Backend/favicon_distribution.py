@@ -19,10 +19,10 @@ import logging
 import zipfile
 
 from PIL import Image as PILImage
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, field_validator
 
 from base import DistributionNode
-from frontend_types import dropdown_field
+from frontend_types import number_list_field, dropdown_field
 from step import Step, StepVariant, register
 
 logger = logging.getLogger(__name__)
@@ -76,12 +76,23 @@ class FaviconDistributionConfig(BaseModel):
         ``apple-touch-icon.png``.
     """
 
-    sizes: list[int] = Field(
+    sizes: list[int] = number_list_field(
         default=DEFAULT_FAVICON_SIZES,
+        suggested=sorted(set(DEFAULT_FAVICON_SIZES) | {512}),
+        min_value=8,
+        max_value=1024,
         title="Icon Sizes",
         description="Select the icon sizes (in pixels) to generate.  "
         "Each produces a square PNG.",
     )
+
+    @field_validator("sizes")
+    @classmethod
+    def sizes_valid(cls, v: list[int]) -> list[int]:
+        cleaned = sorted({int(x) for x in v if 8 <= int(x) <= 1024})
+        if not cleaned:
+            raise ValueError("Select at least one valid icon size (8–1024 px)")
+        return cleaned
 
     naming_convention: str = dropdown_field(
         default="size",

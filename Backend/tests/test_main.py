@@ -423,3 +423,63 @@ class TestDistributionEndpoint:
 
         second = client.delete(f"/api/images/{data['resultId']}")
         assert second.status_code == 204
+
+
+# ── Tests: v0.5.0 editor pipeline ────────────────────────────────────────────
+
+
+class TestEditorPipelineEndpoint:
+    """End-to-end API checks for the new editor steps, WebP and EXIF handling."""
+
+    def test_editor_pipeline_to_webp(self):
+        """Crop + rotate/flip + grayscale + WebP through POST /api/images/process."""
+        img_bytes = _make_image_bytes(size=(120, 80), color=(200, 100, 50))
+        pipeline = [
+            {"step_id": "crop", "config": {"aspect": "1:1", "anchor": "center", "scale": 100}},
+            {"step_id": "rotate_flip", "config": {"angle": 90, "flip_horizontal": True, "flip_vertical": False}},
+            {"step_id": "color_adjust", "config": {"grayscale": True}},
+            {"step_id": "webp_fmt", "config": {"quality": 80}},
+        ]
+        resp = _upload(image_bytes=img_bytes, filename="foto.png", pipeline=pipeline)
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["type"] == "image/webp"
+        assert data["name"].endswith(".webp")
+
+        dl = client.get(data["downloadUrl"])
+        assert dl.status_code == 200
+        assert dl.headers["content-type"] == "image/webp"
+        with Image.open(BytesIO(dl.content)) as out:
+            assert out.format == "WEBP"
+            assert out.size == (80, 80)
+            r, g, b = out.convert("RGB").getpixel((0, 0))
+            assert abs(r - g) <= 10 and abs(g - b) <= 10
+
+    def test_exif_orientation_auto_applied_on_upload(self):
+        """A JPEG with EXIF orientation 6 is decoded upright before the pipeline."""
+        img = Image.new("RGB", (30, 20), (10, 120, 220))
+        exif = Image.Exif()
+        exif[0x0112] = 6
+        buf = BytesIO()
+        img.save(buf, format="JPEG", exif=exif)
+        pipeline = [
+            {"step_id": "rotate_flip", "config": {"angle": 0}},
+            {"step_id": "webp_fmt", "config": {"quality": 90}},
+        ]
+        resp = _upload(image_bytes=buf.getvalue(), filename="foto.jpg", pipeline=pipeline)
+        assert resp.status_code == 200
+        data = resp.json()
+        dl = client.get(data["downloadUrl"])
+        assert dl.status_code == 200
+        with Image.open(BytesIO(dl.content)) as out:
+            assert out.size == (20, 30)
+
+    def test_svg_upload_is_rejected(self):
+        """SVG is not supported by Pillow and must fail with a clear 400."""
+        svg = b'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>'
+        pipeline = [
+            {"step_id": "resize", "config": {"preset": "1920x1080", "mode": "fit"}},
+            {"step_id": "png_fmt", "config": {"quality": 6}},
+        ]
+        resp = _upload(image_bytes=svg, filename="icon.svg", pipeline=pipeline)
+        assert resp.status_code == 400

@@ -11,6 +11,7 @@
  * - integer + frontend_type=slider → range slider
  * - string → text input
  * - object → grouped sub-fields
+ * - array + frontend_type=number_list → toggle chips + custom number input
  * - anyOf with null + X → optional field of type X
  *
  * Cyber-Amethyst themed with proper typography.
@@ -516,6 +517,34 @@ function FieldRenderer({
     )
   }
 
+  // Array of numbers + frontend_type=number_list → toggle chips + custom value
+  if (resolved.type === 'array' && frontendType === 'number_list') {
+    const uiOptions = resolved.uiOptions ?? {}
+    const suggestedRaw = uiOptions.suggested
+    const suggested = Array.isArray(suggestedRaw)
+      ? suggestedRaw.map((v) => Number(v)).filter((v) => Number.isFinite(v))
+      : []
+    const rawValues = Array.isArray(currentVal)
+      ? currentVal
+      : (Array.isArray(resolved.default) ? resolved.default : [])
+    const values = (rawValues as unknown[])
+      .map((v) => Number(v))
+      .filter((v) => Number.isFinite(v))
+    const min = typeof uiOptions.min === 'number' ? uiOptions.min : undefined
+    const max = typeof uiOptions.max === 'number' ? uiOptions.max : undefined
+    return (
+      <NumberListField
+        label={label}
+        help={help}
+        suggested={suggested}
+        values={values}
+        min={min}
+        max={max}
+        onChange={onChange}
+      />
+    )
+  }
+
   // Object → nested fields
   if (isObject && properties) {
     return (
@@ -566,6 +595,122 @@ function FieldRenderer({
         {String(currentVal ?? '')}
       </code>
     </FieldGroup>
+  )
+}
+
+// ── Number list field (toggle chips + custom value) ──────────────────────────
+
+function NumberListField({
+  label,
+  help,
+  suggested,
+  values,
+  min,
+  max,
+  onChange,
+}: {
+  label: string
+  help?: string
+  suggested: number[]
+  values: number[]
+  min?: number
+  max?: number
+  onChange: (values: number[]) => void
+}) {
+  const { t } = useTranslation()
+  const [custom, setCustom] = useState('')
+  const sorted = Array.from(new Set(values)).sort((a, b) => a - b)
+  const options = Array.from(new Set([...suggested, ...sorted])).sort((a, b) => a - b)
+  const outOfRange = (n: number) =>
+    (min !== undefined && n < min) || (max !== undefined && n > max)
+
+  function toggle(n: number) {
+    if (sorted.includes(n)) {
+      if (sorted.length <= 1) return
+      onChange(sorted.filter((v) => v !== n))
+    } else {
+      onChange([...sorted, n].sort((a, b) => a - b))
+    }
+  }
+
+  function addCustom() {
+    const n = parseInt(custom, 10)
+    if (!Number.isFinite(n) || outOfRange(n)) return
+    if (!sorted.includes(n)) onChange([...sorted, n].sort((a, b) => a - b))
+    setCustom('')
+  }
+
+  const trimmed = custom.trim()
+  const parsedCustom = parseInt(trimmed, 10)
+  const canAdd = trimmed !== '' && Number.isFinite(parsedCustom) && !outOfRange(parsedCustom)
+
+  return (
+    <div className="block">
+      <span className="text-sm block mb-1"
+        style={{ color: 'var(--text-main)', fontFamily: 'var(--font-body)' }}>
+        {label}
+      </span>
+      {help && <p className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>{help}</p>}
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
+        {options.map((opt) => {
+          const active = sorted.includes(opt)
+          return (
+            <button
+              key={opt}
+              type="button"
+              aria-pressed={active}
+              onClick={() => toggle(opt)}
+              className="px-2 py-1 rounded-[2px] text-xs transition-colors cursor-pointer"
+              style={{
+                fontFamily: 'var(--font-ui)',
+                border: `1px solid ${active ? 'var(--cyan)' : 'var(--border-subtle)'}`,
+                backgroundColor: active ? 'rgba(126, 227, 255, 0.16)' : 'var(--bg-card)',
+                color: active ? 'var(--ice)' : 'var(--text-muted)',
+              }}
+            >
+              {`${opt}px`}
+            </button>
+          )
+        })}
+      </div>
+      <div className="flex items-center gap-2 mt-2">
+        <input
+          type="number"
+          value={custom}
+          min={min}
+          max={max}
+          onChange={(e) => setCustom(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              addCustom()
+            }
+          }}
+          placeholder={t('stepConfig.customSizePlaceholder')}
+          aria-label={t('stepConfig.customSizePlaceholder')}
+          className="w-32 rounded-[3px] px-2 py-1 text-xs outline-none"
+          style={{
+            backgroundColor: 'var(--bg-card)',
+            border: '1px solid var(--border-subtle)',
+            color: 'var(--text-main)',
+            fontFamily: 'var(--font-ui)',
+          }}
+        />
+        <button
+          type="button"
+          onClick={addCustom}
+          disabled={!canAdd}
+          className="px-2.5 py-1 rounded-[2px] text-xs uppercase tracking-wide disabled:opacity-40 cursor-pointer"
+          style={{
+            fontFamily: 'var(--font-ui)',
+            border: '1px solid var(--border-subtle)',
+            color: 'var(--cyan)',
+          }}
+        >
+          {t('stepConfig.addSize')}
+        </button>
+      </div>
+    </div>
   )
 }
 

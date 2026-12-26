@@ -2,6 +2,36 @@
 
 All notable changes to KromaFlow are documented here.
 
+## [0.5.0] — 2026-12-26
+
+Real image editing, editable output lists and tooling cleanup.
+
+### Added
+
+- **Rotate & Flip step** (`rotate_flip`): clockwise 90°/180°/270° rotation plus horizontal/vertical mirror; lossless transposes, repeatable, pure Pillow.
+- **Crop step** (`crop`): aspect-ratio crop (`free`, `1:1`, `4:3`, `3:2`, `16:9`, `9:16`) with 9 anchors and a scale slider (10–100 %); repeatable.
+- **Color Adjust step** (`color_adjust`): brightness, contrast, saturation and sharpness sliders (−100…+100) plus a grayscale switch; alpha is preserved; repeatable.
+- **WebP Image Output step** (`webp_fmt`): lossy WebP with quality 0–100, supports alpha transparency; now a real output formatter (15 steps total: 8 processors, 5 output formatters, 2 distributions).
+- **Editable size lists in the UI**: `StepConfigDialog` renders `frontend_type: "number_list"` fields as toggle chips for suggested values plus a custom-size input. SRCSet widths and favicon sizes are editable again with validation (sorted/deduplicated, 16–8192 px widths, 8–1024 px icons, at least one selected).
+- **EXIF auto-orientation on ingestion**: uploaded photos with an EXIF orientation tag are decoded upright (`ImageOps.exif_transpose`) in the synchronous endpoint, the shared queue and MCP runs.
+- **Tests**: `Backend/tests/test_edit_steps.py` (41 tests) for the new steps, WebP output, EXIF orientation, number-list schemas, denoise removal and ICO extension mapping; 3 HTTP integration tests in `test_main.py` (editor pipeline to WebP, EXIF auto-orientation, SVG rejection); `StepConfigDialog.test.tsx` (3 tests) for the list editor. Totals: 372 backend + 188 frontend.
+- **CI workflow** (`.github/workflows/ci.yml`): backend pytest (without torch/transformers/torchvision) and frontend lint + Vitest + Vite build on push, pull request and manual dispatch.
+
+### Changed
+
+- `Backend/steps_config.py` registers the new editor steps; `steps_config` / `main.py` / `queue_manager.py` share `image_io.open_image_auto_oriented`.
+- MCP pipeline examples add `webp_edit_export` and `square_avatar_webp`; the `ai_upscale_avif` example no longer sends `denoise_enabled`.
+- Spanish `stepConfig.fields` labels completed for all steps (adjust, avif_fmt, srcset_dist, favicon_dist, rotate_flip, crop, color_adjust, webp_fmt); loading screen strings localized (`chrome.loadingTitle` / `chrome.loadingSubtitle`).
+- `frontend` package version bumped to `0.5.0`.
+- README/README-es corrected: Adjust is described as alpha auto-crop (not brightness/contrast), Color Adjust is documented separately, WebP output is listed truthfully, the multi-threaded AVIF claim was removed, SVG was removed from supported formats, and project structure/status/CI notes were updated.
+- `docs/MCP.md` updated for 15 steps and corrected input/output formats.
+
+### Fixed
+
+- **SVG false support removed**: SVG is no longer offered in the upload accept list, translations, MCP suffixes or docs — Pillow cannot decode SVG and uploads failed with HTTP 400.
+- **Real-ESRGAN no-op `denoise_enabled` switch removed** from the schema and UI (old saved configs still validate because Pydantic ignores the extra key).
+- **ICO results keep the `.ico` extension**: `image/x-icon` now maps to `.ico` in the content-type extension table (previously downloaded as `.bin`).
+
 ## [0.4.0] — 2026-12-24
 
 Pyramidbuilder visual identity + processing particle field.

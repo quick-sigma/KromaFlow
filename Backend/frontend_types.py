@@ -9,6 +9,7 @@ to render the appropriate form control in the StepConfigDialog:
 * :func:`dropdown_field` → select dropdown (optionally rendered as a radio
   group via ``ui_type="radiogroup"``).
 * :func:`switch_field` → boolean toggle switch.
+* :func:`number_list_field` → toggleable list of integers (e.g. image widths).
 """
 
 from __future__ import annotations
@@ -74,4 +75,35 @@ def switch_field(
         title=title,
         description=description,
         json_schema_extra={"frontend_type": "switch"},
+    )
+
+
+def number_list_field(
+    *,
+    default: list[int],
+    suggested: list[int] | None = None,
+    min_value: int | None = None,
+    max_value: int | None = None,
+    min_items: int = 1,
+    title: str,
+    description: str,
+) -> Any:
+    """Return a ``Field`` rendered as a toggleable number list in the frontend.
+
+    ``suggested`` is exposed via ``ui_options`` so the UI can show quick
+    toggle chips while still allowing custom values to be typed in.
+    """
+    ui_options: dict[str, Any] = {
+        "suggested": list(suggested if suggested is not None else default),
+    }
+    if min_value is not None:
+        ui_options["min"] = min_value
+    if max_value is not None:
+        ui_options["max"] = max_value
+    return Field(
+        default=list(default),
+        title=title,
+        description=description,
+        min_length=min_items,
+        json_schema_extra={"frontend_type": "number_list", "ui_options": ui_options},
     )

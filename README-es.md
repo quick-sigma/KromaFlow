@@ -24,12 +24,13 @@ KromaFlow retoma mantenimiento activo. La actualización de diciembre de 2026 re
 
 - **Frontend:** React 19.3, Vite 8.4, TypeScript 7.1, Tailwind CSS 4.3, Framer Motion 15, i18next 27, Zustand 5.1 y Vitest 5.1. `jsdom` queda fijado en 30.1.x mientras Vitest 5.1 resuelve su compatibilidad con Blob de jsdom 31.
 - **Backend:** FastAPI 0.168, Uvicorn 0.58, Pillow 13 (AVIF nativo), OpenCV 5.1, ONNX Runtime 1.32, `remove-ai-watermarks` 0.94.5, PyTorch 2.16, Transformers 4.57 (se mantiene en 4.x por `AutoModelForImageSegmentation`), NumPy 2.5.
-- **Calidad:** **328 pruebas de backend (incluidas 13 de MCP) + 185 de frontend** en verde; lint y build de producción limpios; los pasos de AVIF, favicons y marcas de agua vuelven a funcionar.
+- **Calidad:** **372 pruebas de backend (incluidas 13 de MCP) + 188 de frontend** en verde; lint y build de producción limpios; **flujo de CI** ejecuta pytest + lint + Vitest + build de Vite en cada push/PR.
 - **Documentación y licencia:** se añadió el `LICENSE` MIT que faltaba, capturas nuevas, `requirements-dev.txt`, `docs/MCP.md` y `CHANGELOG.md`.
 - **Capa MCP + OpenCode (v0.3.0):** servidor MCP Streamable HTTP en `http://127.0.0.1:55558/mcp` con 22 herramientas y 6 recursos, `scripts/start_system.py`, `scripts/install_opencode.py` y la skill `iniciar-kromaflow`.
 - **Identidad visual Pyramidbuilder (v0.4.0):** paleta abismo/tinta/cian/rosa, fuentes propias Cormorant Garamond + Instrument Sans + JetBrains Mono, nueva marca geométrica y favicon, marcos de archivo/esquinas/grano y un campo de partículas interactivo que se vuelve flujos de datos cian/rosa mientras la cola procesa.
+- **Editor de imagen + salida editable (v0.5.0):** **Rotate & Flip**, **Crop** (relación de aspecto, ancla, escala), **Color Adjust** (brillo, contraste, saturación, nitidez, escala de grises) y **salida WebP**; auto-orientación EXIF al cargar; anchos de SRCSet y tamaños de favicon editables en la UI con chips y valores personalizados (15 pasos en total).
 
-Próximos pasos de mantenimiento: flujo de CI, más pruebas end-to-end y un plan de migración a Transformers 5.
+Próximos pasos de mantenimiento: control de cola y biblioteca compartida, entorno de IA (torch/transformers + ONNX GPU), pruebas E2E de navegador y plan de migración a Transformers 5.
 
 ## 📸 Capturas
 
@@ -103,7 +104,7 @@ Ya seas un desarrollador automatizando pipelines de assets o un diseñador que n
       <td align="center"><strong>Gestor de Cola por Lotes</strong></td>
     </tr>
     <tr>
-      <td>Codificación multihilo para <strong>AVIF</strong> ultracomprimido y formatos modernos. Reduce el tamaño de archivos sin sacrificar calidad.</td>
+      <td>Codifica a <strong>AVIF</strong> (nativo de Pillow), <strong>WebP</strong>, PNG, JPEG o ICO, además de paquetes srcset y favicons. Reduce el tamaño de archivos sin sacrificar calidad.</td>
       <td>Elimina fondos con <strong>BRIA RMBG-1.4</strong>, un modelo transformador de última generación que se ejecuta localmente a través de HuggingFace.</td>
       <td>Monitorea el procesamiento masivo con una barra de progreso en vivo e informes por archivo en tiempo real. <em>Por Procesar</em> / <em>Procesadas</em> de un vistazo.</td>
     </tr>
@@ -113,13 +114,13 @@ Ya seas un desarrollador automatizando pipelines de assets o un diseñador que n
       <td align="center" width="33%">🌐</td>
     </tr>
     <tr>
-      <td align="center"><strong>Redimensión y Ajustes</strong></td>
+      <td align="center"><strong>Rotar, Recortar y Color</strong></td>
       <td align="center"><strong>SRCSet y Favicons</strong></td>
       <td align="center"><strong>Internacionalización (i18n)</strong></td>
     </tr>
     <tr>
-      <td>Ajustar, cubrir, estirar — redimensiona con resoluciones predefinidas o dimensiones personalizadas. Ajusta brillo, contraste, saturación y nitidez.</td>
-      <td>Genera automáticamente conjuntos de imágenes responsivas (HTML <code>srcset</code>) y paquetes de favicons multiresolución para la web.</td>
+      <td>Ajustar, cubrir, estirar — redimensiona con resoluciones predefinidas o dimensiones personalizadas. Rota/voltea, recorta por relación de aspecto, ajusta brillo, contraste, saturación, nitidez o escala de grises y recorta bordes transparentes.</td>
+      <td>Genera automáticamente conjuntos de imágenes responsivas (HTML <code>srcset</code>) y paquetes de favicons multiresolución. Elige los anchos y tamaños de icono en el editor.</td>
       <td>Soporte completo de inglés y español incluido. Añade más idiomas fácilmente mediante i18next.</td>
     </tr>
   </table>
@@ -231,12 +232,17 @@ cd frontend && npm run test
 
 ```
 kromaflow/
+├── .github/workflows/ci.yml # CI: pytest + lint + vitest + build
 ├── Backend/                 # Motor de procesamiento FastAPI
 │   ├── main.py              # Servidor API + Cola WebSocket
 │   ├── step.py              # Abstracción de pasos del pipeline
 │   ├── steps_config.py      # Todos los pasos registrados del pipeline
+│   ├── image_io.py          # Decodificación + auto-orientación EXIF
 │   ├── resize_step.py       # Operaciones de redimensión
-│   ├── adjust_step.py       # Brillo/contraste/saturación
+│   ├── adjust_step.py       # Auto-recorte por alfa (bordes transparentes)
+│   ├── rotate_flip_step.py  # Rotate & Flip
+│   ├── crop_step.py         # Recorte por relación de aspecto (ancla + escala)
+│   ├── color_step.py        # Brillo/contraste/saturación/nitidez/escala de grises
 │   ├── bg_removal.py        # Eliminación de fondos (modelo BRIA)
 │   ├── real_esrgan_step.py  # Superresolución con IA
 │   ├── watermark_remover.py # Eliminación de marcas de agua

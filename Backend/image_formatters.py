@@ -1,4 +1,4 @@
-"""PNG, JPEG, and ICO output formatters — concrete :class:`base.OutputFormatter`
+"""PNG, JPEG, ICO and WebP output formatters — concrete :class:`base.OutputFormatter`
 implementations for common image formats.
 
 Each formatter is paired with a :class:`~step.Step` subclass so they appear
@@ -13,6 +13,8 @@ Supported formats
   Configurable quality (1–100).
 * **ICO** — lossless icon format, supports alpha natively.
   No quality setting needed.
+* **WebP** — lossy modern format, supports alpha transparency.
+  Configurable quality (0–100).
 """
 
 from __future__ import annotations
@@ -277,3 +279,84 @@ class ICOOutputFormatterStep(Step[ICOConfig]):
     @property
     def default_format(self) -> str:
         return "ico"
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# ── WebP
+# ═══════════════════════════════════════════════════════════════════════════
+
+WEBP_CONTENT_TYPE: str = "image/webp"
+
+
+class WebPConfig(BaseModel):
+    """Configuration for the WebP output-formatter step.
+
+    Attributes
+    ----------
+    quality : int
+        Compression quality (0–100).  Higher values give better quality
+        but larger file sizes.
+    """
+
+    quality: int = slider_field(
+        default=85,
+        ge=0,
+        le=100,
+        title="Quality",
+        description="Compression quality (0 = smallest, 100 = highest)",
+    )
+
+
+class WebPOutputFormatter(OutputFormatter):
+    """Encodes images to WebP (lossy, supports alpha transparency)."""
+
+    def format_output(
+        self,
+        image: Image.Image,
+        output_format: str,
+        quality: int | None = None,
+    ) -> tuple[bytes, str]:
+        fmt = output_format.lower()
+        if fmt != "webp":
+            raise ValueError(
+                f"Unsupported output format: {output_format}. "
+                f"{self.__class__.__name__} only supports WebP."
+            )
+
+        img = image
+        if img.mode == "L":
+            img = img.convert("RGB")
+        elif img.mode not in ("RGB", "RGBA"):
+            has_alpha = "A" in img.getbands() or (img.mode == "P" and "transparency" in img.info)
+            img = img.convert("RGBA" if has_alpha else "RGB")
+
+        quality_val = 85 if quality is None else max(0, min(100, int(quality)))
+        buf = BytesIO()
+        img.save(buf, format="WEBP", quality=quality_val)
+        buf.seek(0)
+        return buf.getvalue(), WEBP_CONTENT_TYPE
+
+
+@register(
+    id="webp_fmt",
+    name="WebP Image Output",
+    description="Encode an image to WebP (modern lossy compression, supports transparency)",
+    version="1.0.0",
+)
+class WebPOutputFormatterStep(Step[WebPConfig]):
+    """Pipeline step that wraps :class:`WebPOutputFormatter`."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            component=WebPOutputFormatter(),
+            variant=StepVariant.OUTPUT_FORMATTER,
+            id="webp_fmt",
+            name="WebP Image Output",
+            description="Encode an image to WebP (modern lossy compression, supports transparency)",
+            version="1.0.0",
+            config_schema=WebPConfig,
+        )
+
+    @property
+    def default_format(self) -> str:
+        return "webp"

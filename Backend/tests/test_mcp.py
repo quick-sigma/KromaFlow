@@ -95,15 +95,15 @@ class TestCatalogAndValidation:
         ov = call("overview")
         assert ov["sistema"] == "KromaFlow"
         assert ov["mcpUrl"] == "http://127.0.0.1:55558/mcp"
-        assert ov["steps"]["count"] == 11
+        assert ov["steps"]["count"] == 15
         assert "resize" in ov["steps"]["ids"]
         assert ov["security"]["loopbackOnly"] is True
 
     def test_list_steps_filters(self):
         all_steps = call("list_steps")
-        assert all_steps["total"] == 11
+        assert all_steps["total"] == 15
         procs = call("list_steps", {"variant": "processor"})
-        assert procs["total"] == 5
+        assert procs["total"] == 8
         assert all(s["variant"] == "processor" for s in procs["steps"])
         found = call("list_steps", {"query": "avif"})
         assert any(s["id"] == "avif_fmt" for s in found["steps"])
@@ -350,7 +350,7 @@ def test_mcp_streamable_http_end_to_end(tmp_path):
 
         # la UI y la API siguen funcionando con el montaje MCP
         with urllib.request.urlopen(f"{base}/api/steps", timeout=3) as resp:
-            assert len(json.loads(resp.read())) == 11
+            assert len(json.loads(resp.read())) == 15
         assert urllib.request.urlopen(f"{base}/docs", timeout=3).status == 200
 
         image_a = _make_image(tmp_path / "a.png")
@@ -381,7 +381,7 @@ def test_mcp_streamable_http_end_to_end(tmp_path):
                     assert "KromaFlow MCP" in guide
 
                     ov = await sc("overview", {})
-                    assert ov["steps"]["count"] == 11
+                    assert ov["steps"]["count"] == 15
 
                     saved = await sc("save_pipeline", {"name": "HTTP Pipeline", "steps": _web_avif()})
                     assert saved["saved"] is True

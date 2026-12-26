@@ -24,12 +24,13 @@ KromaFlow is back under active maintenance. The December 2026 update refreshes t
 
 - **Frontend:** React 19.3, Vite 8.4, TypeScript 7.1, Tailwind CSS 4.3, Framer Motion 15, i18next 27, Zustand 5.1, Vitest 5.1. `jsdom` is pinned to 30.1.x while Vitest 5.1 resolves its jsdom 31 Blob compatibility issue.
 - **Backend:** FastAPI 0.168, Uvicorn 0.58, Pillow 13 (native AVIF), OpenCV 5.1, ONNX Runtime 1.32, `remove-ai-watermarks` 0.94.5, PyTorch 2.16, Transformers 4.57 (kept on 4.x for `AutoModelForImageSegmentation`), NumPy 2.5.
-- **Quality:** **328 backend tests (including 13 MCP tests) + 185 frontend tests** passing; frontend lint and production build clean; AVIF, favicon and watermark steps working again.
+- **Quality:** **372 backend tests (including 13 MCP tests) + 188 frontend tests** passing; frontend lint and production build clean; **CI workflow** runs pytest + lint + Vitest + Vite build on every push/PR.
 - **Docs & licensing:** added the missing MIT `LICENSE`, fresh screenshots, `requirements-dev.txt`, `docs/MCP.md` and `CHANGELOG.md`.
 - **MCP layer + OpenCode (v0.3.0):** Streamable HTTP MCP server at `http://127.0.0.1:55558/mcp` with 22 tools + 6 resources, `scripts/start_system.py`, `scripts/install_opencode.py` and the `iniciar-kromaflow` skill.
 - **Pyramidbuilder visual identity (v0.4.0):** abyss-blue/ice/cyan/pink palette, self-hosted Cormorant Garamond + Instrument Sans + JetBrains Mono, new geometric brand mark & favicon, archival frame/corner ticks/grain, and an interactive particle field that turns into cyan/pink data streams while the queue is processing.
+- **Image editor + editable output (v0.5.0):** **Rotate & Flip**, **Crop** (aspect ratio, anchor, scale), **Color Adjust** (brightness, contrast, saturation, sharpness, grayscale) and **WebP output**; EXIF auto-orientation on upload; SRCSet widths and favicon sizes editable in the UI with toggle chips and custom values (15 steps total).
 
-Next maintenance steps: CI workflow, additional end-to-end tests and a migration plan for Transformers 5.
+Next maintenance steps: queue/library controls (cancel, retry, shared pipeline library), AI environment (torch/transformers + GPU ONNX), browser E2E tests and a migration plan for Transformers 5.
 
 ## 📸 Screenshots
 
@@ -122,7 +123,7 @@ Whether you're a developer automating asset pipelines or a designer needing cons
       <td align="center"><strong>Batch Queue Manager</strong></td>
     </tr>
     <tr>
-      <td>Multi-threaded encoding for ultra-compressed <strong>AVIF</strong> and modern formats. Slash file sizes without sacrificing quality.</td>
+      <td>Encode to <strong>AVIF</strong> (Pillow native), <strong>WebP</strong>, PNG, JPEG or ICO, plus responsive srcset and favicon packages. Slash file sizes without sacrificing quality.</td>
       <td>Remove backgrounds with <strong>BRIA RMBG-1.4</strong>, a state-of-the-art transformer model running locally via HuggingFace.</td>
       <td>Monitor mass processing with a live progress bar and real-time per-file reports. <em>To Process</em> / <em>Processed</em> at a glance.</td>
     </tr>
@@ -132,13 +133,13 @@ Whether you're a developer automating asset pipelines or a designer needing cons
       <td align="center" width="33%">🌐</td>
     </tr>
     <tr>
-      <td align="center"><strong>Resize & Adjust</strong></td>
+      <td align="center"><strong>Rotate, Crop & Color</strong></td>
       <td align="center"><strong>SRCSet & Favicons</strong></td>
       <td align="center"><strong>i18n Ready</strong></td>
     </tr>
     <tr>
-      <td>Fit, fill, stretch — resize with preset resolutions or custom dimensions. Adjust brightness, contrast, saturation, and sharpness.</td>
-      <td>Auto-generate responsive image sets (HTML <code>srcset</code>) and multi-resolution favicon packages for the web.</td>
+      <td>Fit, fill, stretch — resize with presets or custom dimensions. Rotate/flip, crop by aspect ratio, adjust brightness, contrast, saturation, sharpness or grayscale, and auto-crop transparent bounds.</td>
+      <td>Auto-generate responsive image sets (HTML <code>srcset</code>) and multi-resolution favicon packages. Pick the widths and icon sizes right in the editor.</td>
       <td>Full English and Spanish support built-in. Add more locales effortlessly via i18next.</td>
     </tr>
   </table>
@@ -240,7 +241,7 @@ cd frontend && npm run test
 | **Frontend** | React 19, TypeScript, Vite 8, Tailwind CSS v4, Zustand, Framer Motion |
 | **Backend** | Python 3.14, FastAPI, Uvicorn, Pillow, OpenCV |
 | **AI/ML** | Real-ESRGAN, BRIA RMBG-1.4, PyTorch, ONNX Runtime |
-| **Output Formats** | PNG, JPEG, AVIF, ICO, WebP |
+| **Output Formats** | PNG, JPEG, AVIF, WebP, ICO (plus SRCSet/Favicon ZIP packages) |
 | **Distribution** | HTML SRCSet, Favicon packages, ZIP archives |
 | **MCP** | Python MCP SDK 1.30 (FastMCP), Streamable HTTP `/mcp`, 22 tools + 6 resources |
 
@@ -250,12 +251,17 @@ cd frontend && npm run test
 
 ```
 kromaflow/
+├── .github/workflows/ci.yml  # CI: pytest + lint + vitest + build
 ├── Backend/             # FastAPI image processing engine
 │   ├── main.py          # API server + WebSocket queue
 │   ├── step.py          # Pipeline step abstraction
 │   ├── steps_config.py  # All registered pipeline steps
+│   ├── image_io.py      # Image decoding + EXIF auto-orientation
 │   ├── resize_step.py   # Resize operations
-│   ├── adjust_step.py   # Brightness/contrast/saturation
+│   ├── adjust_step.py   # Alpha auto-crop (trim transparent bounds)
+│   ├── rotate_flip_step.py  # Rotate & mirror
+│   ├── crop_step.py     # Aspect-ratio crop (anchor + scale)
+│   ├── color_step.py    # Brightness/contrast/saturation/sharpness/grayscale
 │   ├── bg_removal.py    # Background removal (BRIA model)
 │   ├── real_esrgan_step.py  # AI super-resolution
 │   ├── watermark_remover.py # Watermark removal

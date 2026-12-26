@@ -65,7 +65,7 @@ servidores MCP para que aparezcan las herramientas `kromaflow_*`. Prueba primero
 | Herramienta | Qué hace |
 |---|---|
 | `overview()` | Estado general: rutas, catálogo, cola, resultados, ajustes, modelos cargados, seguridad y flujo recomendado. **Empieza aquí.** |
-| `list_steps(variant=None, query=None)` | Lista los 11 pasos registrados con su JSON Schema. Filtra por `processor`, `output_formatter`, `distribution` o texto. |
+| `list_steps(variant=None, query=None)` | Lista los 15 pasos registrados con su JSON Schema. Filtra por `processor`, `output_formatter`, `distribution` o texto. |
 | `get_step(step_id)` | Esquema completo, configuración por defecto y ejemplo de un paso. |
 | `list_pipeline_examples()` | Recetas listas: `web_avif`, `responsive_srcset`, `favicon_package`, `watermark_removal_avif`, `ai_upscale_avif`, `background_removal_png`. |
 | `validate_pipeline(steps)` | Valida orden, step_ids y configuración sin ejecutar. Devuelve `valid`, `normalizedSteps` y resumen (o `error`). |
@@ -127,12 +127,13 @@ Reglas que valida `Pipeline`/`validate_pipeline`:
 4. Los pasos `repeatable=true` (como `resize`) pueden repetirse con distinta configuración.
 5. Cada `config` se valida contra el modelo Pydantic del paso; `get_step` expone el JSON Schema y los valores por defecto.
 
-Pasos actuales: `resize`, `adjust` (auto-crop por alfa), `bg_removal` (BRIA RMBG-1.4),
-`real_esrgan`, `wm_remover`, `avif_fmt`, `png_fmt`, `jpeg_fmt`, `ico_fmt`,
-`srcset_dist`, `favicon_dist`.
+Pasos actuales (15): `resize`, `adjust` (auto-crop por alfa), `rotate_flip`, `crop`,
+`color_adjust`, `bg_removal` (BRIA RMBG-1.4), `real_esrgan`, `wm_remover`, `avif_fmt`,
+`png_fmt`, `jpeg_fmt`, `ico_fmt`, `webp_fmt`, `srcset_dist`, `favicon_dist`.
 
-Formatos de entrada: PNG, JPEG, WebP, AVIF, GIF, BMP, TIFF, SVG (según Pillow); máximo
-50 MB por archivo. Salidas: PNG, JPEG, AVIF, ICO y paquetes ZIP de srcset/favicons.
+Formatos de entrada: PNG, JPEG, WebP, AVIF, GIF, BMP, TIFF (según Pillow); máximo
+50 MB por archivo. La orientación EXIF se corrige automáticamente al cargar. Salidas:
+PNG, JPEG, AVIF, WebP, ICO y paquetes ZIP de srcset/favicons.
 
 ## 5. Flujo recomendado
 

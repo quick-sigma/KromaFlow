@@ -12,7 +12,6 @@ const acceptedFormats = [
   'image/avif',
   'image/bmp',
   'image/tiff',
-  'image/svg+xml',
 ]
 
 describe('FileInput', () => {
@@ -24,7 +23,7 @@ describe('FileInput', () => {
   it('renders the supported formats text', () => {
     render(<FileInput />)
     expect(
-      screen.getByText('PNG, JPEG, GIF, WebP, AVIF, BMP, TIFF, SVG'),
+      screen.getByText('PNG, JPEG, GIF, WebP, AVIF, BMP, TIFF'),
     ).toBeInTheDocument()
   })
 
