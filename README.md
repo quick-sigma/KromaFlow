@@ -24,11 +24,12 @@ KromaFlow is back under active maintenance. The December 2026 update refreshes t
 
 - **Frontend:** React 19.3, Vite 8.4, TypeScript 7.1, Tailwind CSS 4.3, Framer Motion 15, i18next 27, Zustand 5.1, Vitest 5.1. `jsdom` is pinned to 30.1.x while Vitest 5.1 resolves its jsdom 31 Blob compatibility issue.
 - **Backend:** FastAPI 0.168, Uvicorn 0.58, Pillow 13 (native AVIF), OpenCV 5.1, ONNX Runtime 1.32, `remove-ai-watermarks` 0.94.5, PyTorch 2.16, Transformers 4.57 (kept on 4.x for `AutoModelForImageSegmentation`), NumPy 2.5.
-- **Quality:** **372 backend tests (including 13 MCP tests) + 188 frontend tests** passing; frontend lint and production build clean; **CI workflow** runs pytest + lint + Vitest + Vite build on every push/PR.
+- **Quality:** **374 backend tests (including 13 MCP tests) + 194 frontend tests** passing; frontend lint and production build clean; **CI workflow** runs pytest + lint + Vitest + Vite build on every push/PR.
 - **Docs & licensing:** added the missing MIT `LICENSE`, fresh screenshots, `requirements-dev.txt`, `docs/MCP.md` and `CHANGELOG.md`.
 - **MCP layer + OpenCode (v0.3.0):** Streamable HTTP MCP server at `http://127.0.0.1:55558/mcp` with 22 tools + 6 resources, `scripts/start_system.py`, `scripts/install_opencode.py` and the `iniciar-kromaflow` skill.
 - **Pyramidbuilder visual identity (v0.4.0):** abyss-blue/ice/cyan/pink palette, self-hosted Cormorant Garamond + Instrument Sans + JetBrains Mono, new geometric brand mark & favicon, archival frame/corner ticks/grain, and an interactive particle field that turns into cyan/pink data streams while the queue is processing.
 - **Image editor + editable output (v0.5.0):** **Rotate & Flip**, **Crop** (aspect ratio, anchor, scale), **Color Adjust** (brightness, contrast, saturation, sharpness, grayscale) and **WebP output**; EXIF auto-orientation on upload; SRCSet widths and favicon sizes editable in the UI with toggle chips and custom values (15 steps total).
+- **Pipeline recipes (v0.5.1):** the editor's **Recipes** button lists the 8 validated recipes from `GET /api/pipeline-examples` (shared with MCP), with step badges, translated titles and confirmation before replacing the current pipeline.
 
 Next maintenance steps: queue/library controls (cancel, retry, shared pipeline library), AI environment (torch/transformers + GPU ONNX), browser E2E tests and a migration plan for Transformers 5.
 
@@ -108,7 +109,7 @@ Whether you're a developer automating asset pipelines or a designer needing cons
       <td align="center"><strong>Smart Watermark Removal</strong></td>
     </tr>
     <tr>
-      <td>Design your workflow visually — drag, drop, and reorder processing steps. Fine-tune parameters in real time before you run.</td>
+      <td>Design your workflow visually — drag, drop, and reorder processing steps, or start from a built-in recipe. Fine-tune parameters in real time before you run.</td>
       <td>Upscale images to HD using <strong>Real-ESRGAN</strong> neural networks. Sharp focus, artifact-free, even on complex textures.</td>
       <td>Advanced alpha-channel detection and inverse blending to cleanly remove watermarks, logos, and overlaid text.</td>
     </tr>

@@ -240,5 +240,56 @@
     "brandEyebrow": "Pyramidbuilder · Archivo de imágenes",
     "loadingTitle": "Abriendo el archivo",
     "loadingSubtitle": "Restaurando sesión…"
+  },
+  "pipelineExamples": {
+    "button": "Recetas",
+    "eyebrow": "FIG. 02 — Fórmulas listas",
+    "title": "Recetas de pipeline",
+    "subtitle": "Empieza desde un pipeline listo y ajústalo en el editor.",
+    "loading": "Cargando recetas…",
+    "error": "No se pudieron cargar las recetas. ¿Está corriendo el backend?",
+    "retry": "Reintentar",
+    "load": "Cargar receta",
+    "confirmReplace": "Se reemplazará tu pipeline actual ({{count}} pasos). ¿Continuar?",
+    "confirmReplaceYes": "Reemplazar y cargar",
+    "cancel": "Cancelar",
+    "unavailable": "No disponible en este entorno",
+    "steps": "{{count}} pasos",
+    "empty": "Aún no hay recetas disponibles.",
+    "close": "Cerrar recetas",
+    "items": {
+      "web_avif": {
+        "title": "Web AVIF",
+        "description": "Redimensiona a 1920×1080 (fit) y exporta AVIF calidad 85."
+      },
+      "responsive_srcset": {
+        "title": "Srcset responsive",
+        "description": "Set AVIF responsive + HTML srcset + manifest en un ZIP."
+      },
+      "favicon_package": {
+        "title": "Paquete de favicons",
+        "description": "Auto-recorte a cuadrado, PNG y ZIP de favicons + HTML."
+      },
+      "watermark_removal_avif": {
+        "title": "Quitar marca + AVIF",
+        "description": "Limpia marcas de agua Gemini/Nano Banana y exporta AVIF."
+      },
+      "ai_upscale_avif": {
+        "title": "Superresolución IA + AVIF",
+        "description": "Real-ESRGAN 2× y salida AVIF."
+      },
+      "background_removal_png": {
+        "title": "Quitar fondo + PNG",
+        "description": "Remoción de fondo con BRIA RMBG-1.4 y PNG transparente."
+      },
+      "webp_edit_export": {
+        "title": "Edición + WebP",
+        "description": "Rota/voltea, recorta a 16:9, ajusta color y exporta WebP calidad 85."
+      },
+      "square_avatar_webp": {
+        "title": "Avatar cuadrado WebP",
+        "description": "Recorte 1:1 centrado y salida WebP para avatares o miniaturas."
+      }
+    }
   }
 }

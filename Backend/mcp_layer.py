@@ -385,6 +385,14 @@ def _define_pipeline_examples_checked() -> dict[str, Any]:
     return examples
 
 
+def pipeline_examples_payload() -> dict[str, Any]:
+    """Recetas de pipelines validadas (compartidas por el MCP y la API REST)."""
+    return {
+        "total": len(PIPELINE_EXAMPLES),
+        "examples": _define_pipeline_examples_checked(),
+    }
+
+
 # ── Result storage helpers ───────────────────────────────────────────────────
 
 
@@ -755,7 +763,7 @@ def build_server() -> FastMCP:
     @mcp.tool()
     def list_pipeline_examples() -> dict[str, Any]:
         """Recetas de pipelines listas para validar, guardar o ejecutar."""
-        return {"total": len(PIPELINE_EXAMPLES), "examples": _define_pipeline_examples_checked()}
+        return pipeline_examples_payload()
 
     @mcp.tool()
     def validate_pipeline(steps: list[dict[str, Any]] | str) -> dict[str, Any]:

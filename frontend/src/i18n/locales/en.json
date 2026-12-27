@@ -140,5 +140,56 @@
     "brandEyebrow": "Pyramidbuilder · Image archive",
     "loadingTitle": "Opening the archive",
     "loadingSubtitle": "Restoring session…"
+  },
+  "pipelineExamples": {
+    "button": "Recipes",
+    "eyebrow": "FIG. 02 — Ready formulas",
+    "title": "Pipeline recipes",
+    "subtitle": "Start from a ready-made pipeline and tweak it in the editor.",
+    "loading": "Loading recipes…",
+    "error": "Could not load the recipes. Is the backend running?",
+    "retry": "Retry",
+    "load": "Load recipe",
+    "confirmReplace": "This will replace your current pipeline ({{count}} steps). Continue?",
+    "confirmReplaceYes": "Replace and load",
+    "cancel": "Cancel",
+    "unavailable": "Not available in this environment",
+    "steps": "{{count}} steps",
+    "empty": "No recipes available yet.",
+    "close": "Close recipes",
+    "items": {
+      "web_avif": {
+        "title": "Web AVIF",
+        "description": "Resize to 1920×1080 (fit) and export AVIF quality 85."
+      },
+      "responsive_srcset": {
+        "title": "Responsive srcset",
+        "description": "Responsive AVIF set + HTML srcset + manifest in a ZIP."
+      },
+      "favicon_package": {
+        "title": "Favicon package",
+        "description": "Square auto-crop, PNG and ZIP of favicons + HTML."
+      },
+      "watermark_removal_avif": {
+        "title": "Watermark removal + AVIF",
+        "description": "Clean Gemini/Nano Banana watermarks and export AVIF."
+      },
+      "ai_upscale_avif": {
+        "title": "AI upscale + AVIF",
+        "description": "Real-ESRGAN 2× super-resolution and AVIF output."
+      },
+      "background_removal_png": {
+        "title": "Background removal + PNG",
+        "description": "BRIA RMBG-1.4 background removal and transparent PNG."
+      },
+      "webp_edit_export": {
+        "title": "Edit + WebP",
+        "description": "Rotate/flip, crop 16:9, adjust color and export WebP quality 85."
+      },
+      "square_avatar_webp": {
+        "title": "Square avatar WebP",
+        "description": "Centered 1:1 crop and WebP output for avatars or thumbnails."
+      }
+    }
   }
 }

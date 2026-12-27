@@ -483,3 +483,46 @@ class TestEditorPipelineEndpoint:
         ]
         resp = _upload(image_bytes=svg, filename="icon.svg", pipeline=pipeline)
         assert resp.status_code == 400
+
+
+# ── Tests: pipeline recipes endpoint ─────────────────────────────────────────
+
+
+class TestPipelineExamplesEndpoint:
+    """GET /api/pipeline-examples"""
+
+    def test_lists_valid_recipes(self):
+        response = client.get("/api/pipeline-examples")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["total"] == 8
+        examples = data["examples"]
+        assert {
+            "web_avif",
+            "responsive_srcset",
+            "favicon_package",
+            "watermark_removal_avif",
+            "ai_upscale_avif",
+            "background_removal_png",
+            "webp_edit_export",
+            "square_avatar_webp",
+        } <= set(examples)
+        for key, ex in examples.items():
+            assert ex["valid"] is True, f"{key}: {ex.get('validationError')}"
+            assert ex["description"]
+            assert ex["steps"]
+            assert all("step_id" in s and "config" in s for s in ex["steps"])
+        square = examples["square_avatar_webp"]["steps"]
+        assert square[0]["step_id"] == "crop"
+        assert square[-1]["step_id"] == "webp_fmt"
+
+    def test_recipes_include_normalized_defaults(self):
+        data = client.get("/api/pipeline-examples").json()
+        webp_edit = data["examples"]["webp_edit_export"]["steps"]
+        assert [s["step_id"] for s in webp_edit] == [
+            "rotate_flip",
+            "crop",
+            "color_adjust",
+            "webp_fmt",
+        ]
+        assert "scale" in webp_edit[1]["config"]

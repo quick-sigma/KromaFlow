@@ -19,11 +19,12 @@ import { FiChevronDown, FiPlus } from 'react-icons/fi'
 import StepSearch from './StepSearch'
 import StepConfigDialog from './StepConfigDialog'
 import SavePipelineDialog from './SavePipelineDialog'
+import PipelineExamplesDialog, { type PipelineExample } from './PipelineExamplesDialog'
 import PipelineFlowGraph from './PipelineFlowGraph'
 import BrandMark from './BrandMark'
 import { usePipelineStore } from '../stores/pipeline'
 import { useQueueStore } from '../stores/processing-queue'
-import type { StepInfo, StepVariant } from '../stores/steps'
+import { useStepsStore, type StepInfo, type StepVariant } from '../stores/steps'
 
 // ── Local types ──────────────────────────────────────────────────────────────
 
@@ -119,6 +120,8 @@ function persistSavedPipelines(pipelines: SavedPipeline[]): void {
 export default function PipelineEditor() {
   const { t } = useTranslation()
   const [isSearchOpen, setSearchOpen] = useState(false)
+  const [examplesOpen, setExamplesOpen] = useState(false)
+  const catalogSteps = useStepsStore((s) => s.steps)
 
   // Initialise local state from the persisted global pipeline store.
   // By the time this component mounts the hydration gate in App.tsx has
@@ -380,6 +383,24 @@ export default function PipelineEditor() {
     setDropdownOpen(false)
   }
 
+  // ── Load pipeline recipe (examples) ────────────────────────────────
+  function handleLoadExample(key: string, example: PipelineExample) {
+    const mapped: PipelineStep[] = []
+    for (const raw of example.steps) {
+      const step = catalogSteps.find((s) => s.id === raw.step_id)
+      if (!step) continue
+      mapped.push({
+        uid: crypto.randomUUID(),
+        step,
+        config: { ...(raw.config ?? {}) },
+      })
+    }
+    if (mapped.length === 0) return
+    setPipelineSteps(mapped)
+    setPipelineName(t(`pipelineExamples.items.${key}.title`, { defaultValue: key }))
+    setExamplesOpen(false)
+  }
+
   // ── Delete saved pipeline ──────────────────────────────────────────
   function handleDeleteSavedPipeline(name: string, e: React.MouseEvent) {
     e.stopPropagation()
@@ -550,6 +571,25 @@ export default function PipelineEditor() {
             </div>
           )}
         </div>
+        <button
+          type="button"
+          disabled={isProcessing}
+          onClick={() => setExamplesOpen(true)}
+          className="mt-2 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-[3px] transition-colors cursor-pointer
+                     disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{
+            border: '1px dashed var(--line-strong)',
+            color: 'var(--cyan)',
+            backgroundColor: 'transparent',
+            fontFamily: 'var(--font-ui)',
+            fontSize: '0.66rem',
+            fontWeight: 600,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+          }}
+        >
+          {t('pipelineExamples.button')}
+        </button>
       </div>
 
       {/* ── Pipeline flow graph ──────────────────────────────────── */}
@@ -705,6 +745,16 @@ export default function PipelineEditor() {
           currentName={pipelineName}
           onSave={handleSavePipelineConfirm}
           onClose={() => setSaveModalOpen(false)}
+        />
+      )}
+
+      {/* ── Pipeline recipes dialog ──────────────────────────────── */}
+      {examplesOpen && (
+        <PipelineExamplesDialog
+          catalog={catalogSteps}
+          hasExistingSteps={pipelineSteps.length > 0}
+          onLoad={handleLoadExample}
+          onClose={() => setExamplesOpen(false)}
         />
       )}
 

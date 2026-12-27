@@ -2,6 +2,22 @@
 
 All notable changes to KromaFlow are documented here.
 
+## [0.5.1] — 2026-12-27
+
+Pipeline recipes in the UI.
+
+### Added
+
+- **Recipes dialog in the pipeline editor:** the «Recipes» button lists the 8 built-in recipes (Web AVIF, Responsive srcset, Favicon package, Watermark removal + AVIF, AI upscale + AVIF, Background removal + PNG, Edit + WebP, Square avatar WebP) with translated title/description, step badges, validity and a one-click load; it asks for confirmation before replacing a non-empty pipeline.
+- **REST endpoint `GET /api/pipeline-examples`:** exposes the same validated recipes as the MCP tool `list_pipeline_examples` through a shared `pipeline_examples_payload()` helper, including normalized configs.
+- Tests: 2 backend tests for the endpoint, 5 `PipelineExamplesDialog` tests and 1 editor integration test. Totals: 374 backend + 194 frontend.
+- Frontend package version bumped to `0.5.1`.
+
+### Changed
+
+- `docs/MCP.md` notes that the recipe catalog is shared between MCP and the UI.
+- README/README-es updated for the Recipes button and test totals.
+
 ## [0.5.0] — 2026-12-26
 
 Real image editing, editable output lists and tooling cleanup.

@@ -67,7 +67,7 @@ servidores MCP para que aparezcan las herramientas `kromaflow_*`. Prueba primero
 | `overview()` | Estado general: rutas, catálogo, cola, resultados, ajustes, modelos cargados, seguridad y flujo recomendado. **Empieza aquí.** |
 | `list_steps(variant=None, query=None)` | Lista los 15 pasos registrados con su JSON Schema. Filtra por `processor`, `output_formatter`, `distribution` o texto. |
 | `get_step(step_id)` | Esquema completo, configuración por defecto y ejemplo de un paso. |
-| `list_pipeline_examples()` | Recetas listas: `web_avif`, `responsive_srcset`, `favicon_package`, `watermark_removal_avif`, `ai_upscale_avif`, `background_removal_png`. |
+| `list_pipeline_examples()` | Recetas listas: `web_avif`, `responsive_srcset`, `favicon_package`, `watermark_removal_avif`, `ai_upscale_avif`, `background_removal_png`, `webp_edit_export`, `square_avatar_webp`. La misma lista (validada) se sirve en `GET /api/pipeline-examples` para el diálogo **Recetas** de la UI. |
 | `validate_pipeline(steps)` | Valida orden, step_ids y configuración sin ejecutar. Devuelve `valid`, `normalizedSteps` y resumen (o `error`). |
 | `save_pipeline(name, steps, description="", overwrite=false)` | Crea/actualiza un pipeline con nombre en la biblioteca del backend. |
 | `list_pipelines(query=None)` | Lista los pipelines guardados (resumen, pasos, timestamps). |

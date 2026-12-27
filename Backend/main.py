@@ -393,6 +393,12 @@ def list_steps():
     return [info.model_dump() for info in get_registered_steps()]
 
 
+@app.get("/api/pipeline-examples")
+def list_pipeline_examples():
+    """Return validated ready-to-use pipeline recipes for the UI."""
+    return mcp_layer.pipeline_examples_payload()
+
+
 @app.post("/api/images/process")
 async def process_image_endpoint(
     image: UploadFile = File(...),

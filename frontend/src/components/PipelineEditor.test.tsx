@@ -772,4 +772,55 @@ describe('PipelineEditor', () => {
     const saveBtn = screen.getByRole('button', { name: 'Save' })
     expect(saveBtn).toBeDisabled()
   })
+
+  it('loads a pipeline recipe from the recipes dialog', async () => {
+    const user = userEvent.setup()
+    const resizeStep: StepInfo = {
+      id: 'resize',
+      name: 'Resize',
+      description: 'Resize',
+      version: '1.0.0',
+      variant: 'processor',
+      config_schema: { type: 'object', properties: {} },
+    }
+    useStepsStore.setState({
+      steps: [...MOCK_STEPS, resizeStep],
+      isLoading: false,
+      error: null,
+    })
+    const recipePayload = {
+      total: 1,
+      examples: {
+        web_avif: {
+          description: 'Web AVIF recipe',
+          steps: [
+            { step_id: 'resize', config: { preset: '1920x1080', mode: 'fit' } },
+            { step_id: 'avif_fmt', config: { quality: 85 } },
+          ],
+          valid: true,
+        },
+      },
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (String(url).includes('/api/pipeline-examples')) {
+          return Promise.resolve({ ok: true, json: async () => recipePayload })
+        }
+        return Promise.resolve({ ok: true, json: async () => MOCK_STEPS })
+      }),
+    )
+
+    render(<PipelineEditor />)
+    await user.click(screen.getByRole('button', { name: 'Recipes' }))
+    expect(await screen.findByText('Web AVIF')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Load recipe' }))
+
+    await waitFor(() => expect(usePipelineStore.getState().steps).toHaveLength(2))
+    expect(usePipelineStore.getState().steps.map((s) => s.step.id)).toEqual([
+      'resize',
+      'avif_fmt',
+    ])
+    expect(screen.queryByRole('dialog', { name: 'Pipeline recipes' })).not.toBeInTheDocument()
+  })
 })
