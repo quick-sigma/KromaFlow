@@ -284,6 +284,31 @@ async def enqueue_for_processing(
     }
 
 
+@app.delete("/api/queue/jobs/{job_id}")
+async def cancel_queue_job(job_id: str):
+    """Cancel an enqueued job and release its image bytes.
+
+    Returns 404 if the job does not exist and 409 if it is already processing,
+    completed, failed or cancelled.
+    """
+    qm = _get_queue_manager()
+    try:
+        job = await qm.cancel_job(job_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Job not found")
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    return {"cancelled": True, "job": job.to_dict(), "stats": qm.get_stats()}
+
+
+@app.post("/api/queue/clear")
+async def clear_finished_queue_jobs():
+    """Remove completed, failed and cancelled jobs from the queue history."""
+    qm = _get_queue_manager()
+    removed = await qm.clear_finished()
+    return {"cleared": removed, "stats": qm.get_stats()}
+
+
 # ── Blob storage ─────────────────────────────────────────────────────────────
 
 STORAGE_DIR = Path(

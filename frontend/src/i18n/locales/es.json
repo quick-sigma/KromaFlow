@@ -231,7 +231,9 @@
     "enqueuing": "Encolando…",
     "globalProgress": "Cola de Procesamiento",
     "pipelineDisabledTooltip": "La edición del pipeline está desactivada mientras se procesan imágenes",
-    "working": "Trabajando la materia…"
+    "working": "Trabajando la materia…",
+    "cancel": "Cancelar",
+    "clearFinished": "Limpiar terminados"
   },
   "chrome": {
     "topbarLeft": "Archivo abierto — Vol. I",

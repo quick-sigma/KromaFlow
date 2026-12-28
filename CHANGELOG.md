@@ -2,6 +2,23 @@
 
 All notable changes to KromaFlow are documented here.
 
+## [0.5.2] — 2026-12-28
+
+Controllable processing queue.
+
+### Added
+
+- **Cancel pending jobs:** `DELETE /api/queue/jobs/{job_id}` marks an enqueued job as `cancelled`, releases its `image_data`, and broadcasts `job_cancelled`; returns 404 for unknown jobs and 409 for jobs already processing/completed/failed/cancelled. The processing loop skips cancelled queue entries and pending counts exclude them.
+- **Clear finished jobs:** `POST /api/queue/clear` removes completed/failed/cancelled jobs from the queue history and broadcasts `queue_cleared`.
+- **Memory release:** `ProcessingJob.image_data` is dropped as soon as the pipeline opens the image, on failure and after each job finishes.
+- **UI controls:** Cancel button on enqueued rows (`MiniatureList`), Clear finished button in the processing dock (`App`), and new queue-store actions `cancelEntry` / `clearFinished` handling `job_cancelled` / `queue_cleared`.
+- Tests: 4 backend tests (`Backend/tests/test_queue_manager.py`) and 4 frontend store tests (`processing-queue.test.ts`). Totals: 378 backend + 198 frontend.
+- Frontend package version bumped to `0.5.2`.
+
+### Changed
+
+- README/README-es document the new queue endpoints, UI controls and test totals.
+
 ## [0.5.1] — 2026-12-27
 
 Pipeline recipes in the UI.

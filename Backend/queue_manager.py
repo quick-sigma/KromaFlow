@@ -52,6 +52,7 @@ class JobStatus(str, Enum):
     PROCESSING = "processing"
     COMPLETED = "completed"
     FAILED = "failed"
+    CANCELLED = "cancelled"
 
 
 # ── Job model ────────────────────────────────────────────────────────────────
@@ -220,9 +221,9 @@ class QueueManager:
 
         self._jobs[job_id] = job
         self._stats.total_enqueued += 1
-        self._stats.pending_count = self._queue.qsize() + 1
 
         await self._queue.put(job)
+        self._stats.pending_count = self._pending_count()
 
         # Notify clients
         await self._broadcast({
@@ -242,6 +243,46 @@ class QueueManager:
         """Look up a job by its ID."""
         return self._jobs.get(job_id)
 
+    def _pending_count(self) -> int:
+        """Number of jobs still waiting to be processed (excludes cancelled)."""
+        return sum(1 for job in self._jobs.values() if job.status == JobStatus.ENQUEUED)
+
+    async def cancel_job(self, job_id: str) -> ProcessingJob:
+        """Cancel an enqueued job and release its image bytes."""
+        job = self._jobs.get(job_id)
+        if job is None:
+            raise KeyError(job_id)
+        if job.status != JobStatus.ENQUEUED:
+            raise ValueError(f"No se puede cancelar un trabajo en estado '{job.status.value}'")
+        job.status = JobStatus.CANCELLED
+        job.error = "Cancelado por el usuario"
+        job.completed_at = datetime.now(timezone.utc).isoformat()
+        job.image_data = b""
+        self._stats.pending_count = self._pending_count()
+        await self._broadcast({
+            "type": "job_cancelled",
+            "job": job.to_dict(),
+            "stats": self._stats.to_dict(),
+        })
+        return job
+
+    async def clear_finished(self) -> int:
+        """Remove completed, failed and cancelled jobs from the queue history."""
+        finished = [
+            job_id for job_id, job in self._jobs.items()
+            if job.status in (JobStatus.COMPLETED, JobStatus.FAILED, JobStatus.CANCELLED)
+        ]
+        for job_id in finished:
+            self._jobs[job_id].image_data = b""
+            del self._jobs[job_id]
+        self._stats.pending_count = self._pending_count()
+        await self._broadcast({
+            "type": "queue_cleared",
+            "removed": len(finished),
+            "stats": self._stats.to_dict(),
+        })
+        return len(finished)
+
     # ── Background processing ─────────────────────────────────────────────
 
     async def _process_loop(self) -> None:
@@ -256,7 +297,11 @@ class QueueManager:
                         break
                     continue
 
+                if job.status == JobStatus.CANCELLED:
+                    self._stats.pending_count = self._pending_count()
+                    continue
                 await self._process_job(job)
+                job.image_data = b""
 
                 if self._queue.empty():
                     self._running = False
@@ -271,7 +316,7 @@ class QueueManager:
         job.status = JobStatus.PROCESSING
         job.progress = 0
         self._stats.current_job = job
-        self._stats.pending_count = self._queue.qsize()
+        self._stats.pending_count = self._pending_count()
 
         await self._broadcast({
             "type": "job_processing",
@@ -339,6 +384,7 @@ class QueueManager:
 
             # ── Open image ────────────────────────────────────────────────
             pil_image = open_image_auto_oriented(job.image_data)
+            job.image_data = b""
 
             job.progress = 25
             await self._broadcast_job_update(job)
@@ -433,6 +479,7 @@ class QueueManager:
 
         except Exception as exc:
             logger.exception("Job %s failed: %s", job.job_id, exc)
+            job.image_data = b""
             job.status = JobStatus.FAILED
             job.error = str(exc)
             job.completed_at = datetime.now(timezone.utc).isoformat()

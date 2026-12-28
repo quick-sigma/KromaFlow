@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HiOutlineTrash } from 'react-icons/hi'
-import { FiTrash2, FiDownload } from 'react-icons/fi'
+import { FiTrash2, FiDownload, FiX } from 'react-icons/fi'
 import JSZip from 'jszip'
 import { useImagesStore, type ProcessedImageEntry } from '../stores/images'
 import { usePipelineStore } from '../stores/pipeline'
@@ -188,6 +188,7 @@ export default function MiniatureList() {
   const enqueueImage = useQueueStore((state) => state.enqueueImage)
   const enqueueAllImages = useQueueStore((state) => state.enqueueAllImages)
   const resetEntry = useQueueStore((state) => state.resetEntry)
+  const cancelEntry = useQueueStore((state) => state.cancelEntry)
   const connected = useQueueStore((state) => state.connected)
 
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null)
@@ -370,18 +371,20 @@ export default function MiniatureList() {
                         actions={
                           <button
                             type="button"
-                            onClick={() => removeImage(entry.id)}
-                            className="p-2 rounded-[3px] transition-colors cursor-pointer"
-                            style={{ color: 'var(--brand-accent)' }}
+                            onClick={() => { void cancelEntry(entry.id) }}
+                            className="px-2 py-1 rounded-[3px] transition-colors cursor-pointer inline-flex items-center gap-1"
+                            style={{ color: 'var(--brand-accent)', fontSize: '0.68rem', fontFamily: 'var(--font-ui)', letterSpacing: '0.06em', textTransform: 'uppercase' }}
                             onMouseEnter={(e) => {
                               e.currentTarget.style.backgroundColor = 'rgba(255, 107, 166, 0.12)'
                             }}
                             onMouseLeave={(e) => {
                               e.currentTarget.style.backgroundColor = 'transparent'
                             }}
-                            aria-label={t('miniatureOptions.remove')}
+                            aria-label={t('queue.cancel')}
+                            title={t('queue.cancel')}
                           >
-                            <FiTrash2 className="w-4 h-4" />
+                            <FiX className="w-4 h-4" />
+                            {t('queue.cancel')}
                           </button>
                         }
                       />

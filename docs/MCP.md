@@ -84,6 +84,8 @@ servidores MCP para que aparezcan las herramientas `kromaflow_*`. Prueba primero
 | `get_queue_status(include_jobs=true, limit=50)` | Estadísticas de la cola y últimos trabajos (con resultado si ya terminaron). |
 | `wait_for_jobs(job_ids, timeout_seconds=120)` | Espera a que los trabajos terminen (`completed`/`failed`) o expire el timeout. |
 
+La cola compartida también expone REST para la UI: `DELETE /api/queue/jobs/{job_id}` (cancela un trabajo en cola) y `POST /api/queue/clear` (limpia terminados, fallidos y cancelados); ambos emiten eventos WebSocket (`job_cancelled`, `queue_cleared`).
+
 ### Resultados, distribución y ajustes
 
 | Herramienta | Qué hace |

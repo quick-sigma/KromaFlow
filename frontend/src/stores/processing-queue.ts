@@ -60,6 +60,10 @@ type QueueState = {
   enqueueAllImages: () => Promise<void>
   /** Reset a completed/failed entry back to idle (for reprocess) */
   resetEntry: (imageId: string) => void
+  /** Cancel an enqueued job (DELETE /api/queue/jobs/{id}) */
+  cancelEntry: (imageId: string) => Promise<void>
+  /** Remove finished jobs from the backend and the local queue */
+  clearFinished: () => Promise<void>
   /** Connect to the backend WebSocket */
   connectWebSocket: () => void
   /** Disconnect from the backend WebSocket */
@@ -196,8 +200,52 @@ export const useQueueStore = create<QueueState>()((set, get) => ({
     set((state) => {
       const newEntries = { ...state.entries }
       delete newEntries[imageId]
-      return { entries: newEntries }
+      return { entries: newEntries, globalProgress: computeGlobalProgress({ ...state, entries: newEntries }) }
     })
+  },
+
+  cancelEntry: async (imageId: string) => {
+    const entry = get().entries[imageId]
+    if (!entry || entry.status !== 'enqueued' || !entry.jobId) return
+    try {
+      const response = await fetch(`${API_BASE}/api/queue/jobs/${entry.jobId}`, {
+        method: 'DELETE',
+      })
+      if (!response.ok && response.status !== 404) {
+        throw new Error(`Server error: ${response.status}`)
+      }
+      set((state) => {
+        const entries = { ...state.entries }
+        delete entries[imageId]
+        return { entries, globalProgress: computeGlobalProgress({ ...state, entries }) }
+      })
+    } catch (err) {
+      console.error('[QueueStore] Failed to cancel job:', err)
+    }
+  },
+
+  clearFinished: async () => {
+    try {
+      const response = await fetch(`${API_BASE}/api/queue/clear`, { method: 'POST' })
+      if (!response.ok) {
+        throw new Error(`Server error: ${response.status}`)
+      }
+      const data = await response.json() as { stats?: OverallStats }
+      set((state) => {
+        const entries: Record<string, QueueEntry> = {}
+        for (const [id, entry] of Object.entries(state.entries)) {
+          if (entry.status !== 'completed' && entry.status !== 'failed') entries[id] = entry
+        }
+        const next = { ...state, entries }
+        return {
+          entries,
+          stats: data.stats ?? state.stats,
+          globalProgress: computeGlobalProgress(next),
+        }
+      })
+    } catch (err) {
+      console.error('[QueueStore] Failed to clear finished jobs:', err)
+    }
   },
 
   // ── WebSocket ────────────────────────────────────────────────────────
@@ -262,6 +310,7 @@ export const useQueueStore = create<QueueState>()((set, get) => ({
               const entries: Record<string, QueueEntry> = {}
               if (message.jobs) {
                 for (const job of message.jobs) {
+                  if (job.status === 'cancelled') continue
                   // Find the matching image — prefer a known jobId, then
                   // fall back to the original filename for jobs that were
                   // enqueued before this client connected.
@@ -376,6 +425,39 @@ export const useQueueStore = create<QueueState>()((set, get) => ({
                   }))
                 }
               }
+              break
+            }
+
+            case 'job_cancelled': {
+              if (message.job) {
+                const imgEntry = findImageForJob(message.job)
+                if (imgEntry) {
+                  set((s) => {
+                    const entries = { ...s.entries }
+                    delete entries[imgEntry.id]
+                    return {
+                      entries,
+                      stats: message.stats ?? s.stats,
+                      globalProgress: computeGlobalProgress({ ...s, entries }),
+                    }
+                  })
+                }
+              }
+              break
+            }
+
+            case 'queue_cleared': {
+              set((s) => {
+                const entries: Record<string, QueueEntry> = {}
+                for (const [id, entry] of Object.entries(s.entries)) {
+                  if (entry.status !== 'completed' && entry.status !== 'failed') entries[id] = entry
+                }
+                return {
+                  entries,
+                  stats: message.stats ?? s.stats,
+                  globalProgress: computeGlobalProgress({ ...s, entries }),
+                }
+              })
               break
             }
           }

@@ -107,6 +107,7 @@ function App() {
   const stats = useQueueStore((state) => state.stats)
   const globalProgress = useQueueStore((state) => state.globalProgress)
   const entries = useQueueStore((state) => state.entries)
+  const clearFinished = useQueueStore((state) => state.clearFinished)
 
   useEffect(() => {
     if (ready) {
@@ -143,6 +144,9 @@ function App() {
   const completedJobs = entryValues.filter(
     (e) => e.status === 'completed' || e.status === 'failed',
   ).length
+  const finishedJobs = entryValues.filter(
+    (e) => e.status === 'completed' || e.status === 'failed',
+  ).length
   const hasActiveJobs = entryValues.some(
     (e) => e.status === 'enqueued' || e.status === 'processing',
   )
@@ -177,7 +181,7 @@ function App() {
             </div>
 
             {/* ── Barra global de procesamiento ─────────────────────── */}
-            {hasActiveJobs && (
+            {totalJobs > 0 && (
               <div className="sticky bottom-0 px-6 py-3.5 pb-processing-dock z-20">
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-3 shrink-0">
@@ -242,6 +246,32 @@ function App() {
                       </span>
                     )}
                   </span>
+
+                  {finishedJobs > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => { void clearFinished() }}
+                      className="px-3 py-1.5 rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      style={{
+                        color: 'var(--ice)',
+                        border: '1px solid var(--line-strong)',
+                        backgroundColor: 'transparent',
+                        fontFamily: 'var(--font-ui)',
+                        fontWeight: 600,
+                        fontSize: '0.66rem',
+                        letterSpacing: '0.08em',
+                        textTransform: 'uppercase',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.borderColor = 'var(--cyan)'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.borderColor = 'var(--line-strong)'
+                      }}
+                    >
+                      {t('queue.clearFinished')}
+                    </button>
+                  )}
                 </div>
               </div>
             )}

@@ -24,14 +24,15 @@ KromaFlow retoma mantenimiento activo. La actualización de diciembre de 2026 re
 
 - **Frontend:** React 19.3, Vite 8.4, TypeScript 7.1, Tailwind CSS 4.3, Framer Motion 15, i18next 27, Zustand 5.1 y Vitest 5.1. `jsdom` queda fijado en 30.1.x mientras Vitest 5.1 resuelve su compatibilidad con Blob de jsdom 31.
 - **Backend:** FastAPI 0.168, Uvicorn 0.58, Pillow 13 (AVIF nativo), OpenCV 5.1, ONNX Runtime 1.32, `remove-ai-watermarks` 0.94.5, PyTorch 2.16, Transformers 4.57 (se mantiene en 4.x por `AutoModelForImageSegmentation`), NumPy 2.5.
-- **Calidad:** **374 pruebas de backend (incluidas 13 de MCP) + 194 de frontend** en verde; lint y build de producción limpios; **flujo de CI** ejecuta pytest + lint + Vitest + build de Vite en cada push/PR.
+- **Calidad:** **378 pruebas de backend (incluidas 13 de MCP) + 198 de frontend** en verde; lint y build de producción limpios; **flujo de CI** ejecuta pytest + lint + Vitest + build de Vite en cada push/PR.
 - **Documentación y licencia:** se añadió el `LICENSE` MIT que faltaba, capturas nuevas, `requirements-dev.txt`, `docs/MCP.md` y `CHANGELOG.md`.
 - **Capa MCP + OpenCode (v0.3.0):** servidor MCP Streamable HTTP en `http://127.0.0.1:55558/mcp` con 22 herramientas y 6 recursos, `scripts/start_system.py`, `scripts/install_opencode.py` y la skill `iniciar-kromaflow`.
 - **Identidad visual Pyramidbuilder (v0.4.0):** paleta abismo/tinta/cian/rosa, fuentes propias Cormorant Garamond + Instrument Sans + JetBrains Mono, nueva marca geométrica y favicon, marcos de archivo/esquinas/grano y un campo de partículas interactivo que se vuelve flujos de datos cian/rosa mientras la cola procesa.
 - **Editor de imagen + salida editable (v0.5.0):** **Rotate & Flip**, **Crop** (relación de aspecto, ancla, escala), **Color Adjust** (brillo, contraste, saturación, nitidez, escala de grises) y **salida WebP**; auto-orientación EXIF al cargar; anchos de SRCSet y tamaños de favicon editables en la UI con chips y valores personalizados (15 pasos en total).
 - **Recetas de pipeline (v0.5.1):** el botón **Recetas** del editor lista las 8 recetas validadas desde `GET /api/pipeline-examples` (compartido con MCP), con pasos, títulos traducidos y confirmación antes de reemplazar el pipeline actual.
+- **Cola controlable (v0.5.2):** cancela trabajos en cola (`DELETE /api/queue/jobs/{job_id}`), limpia el historial de terminados/fallidos/cancelados (`POST /api/queue/clear`), libera los bytes de imagen al abrirla o al fallar/cancelarse el trabajo, añade los eventos WebSocket `job_cancelled` / `queue_cleared`, un botón **Cancelar** en las filas en cola y **Limpiar terminados** en la barra de progreso.
 
-Próximos pasos de mantenimiento: control de cola y biblioteca compartida, entorno de IA (torch/transformers + ONNX GPU), pruebas E2E de navegador y plan de migración a Transformers 5.
+Próximos pasos de mantenimiento: control de cola y biblioteca compartida (reintentos), entorno de IA (torch/transformers + ONNX GPU), pruebas E2E de navegador y plan de migración a Transformers 5.
 
 ## 📸 Capturas
 

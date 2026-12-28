@@ -131,7 +131,9 @@
     "enqueuing": "Enqueuing…",
     "globalProgress": "Processing Queue",
     "pipelineDisabledTooltip": "Pipeline editing is disabled while images are being processed",
-    "working": "Shaping the matter…"
+    "working": "Shaping the matter…",
+    "cancel": "Cancel",
+    "clearFinished": "Clear finished"
   },
   "chrome": {
     "topbarLeft": "Archive open — Vol. I",
